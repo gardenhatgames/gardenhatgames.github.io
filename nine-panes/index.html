@@ -56,6 +56,14 @@ h1,h2,p{margin:0}
 .pips{height:1.07rem;display:flex!important;align-items:center;justify-content:center;gap:4px}.pips i{width:7px;height:7px;border-radius:2px;background:var(--edge)}.pips i.f{background:var(--name)}
 .lev.on{background:var(--gold);color:#1f1420}.lev.on span{color:#4a3405}
 .link{display:block;width:100%;min-height:46px;margin-top:4px;font-weight:650;color:var(--mine);text-align:center}
+.daily{padding:0;overflow:hidden}
+#day{display:flex;width:100%;align-items:center;gap:14px;text-align:left;padding:12px 14px;border-radius:20px;transition:transform .12s ease-out}#day:active{transform:scale(.98)}
+.leaf{flex:none;width:58px;border-radius:12px;overflow:hidden;background:var(--page);text-align:center;box-shadow:0 0 0 1px var(--edge)}
+.leaf i{display:block;font-style:normal;font-weight:700;font-size:14px;line-height:21px;background:var(--plum);color:#fff}.leaf b{display:block;font-size:27px;line-height:38px;font-weight:750;color:var(--name)}
+.dt{flex:1 1 auto}.dt>b{display:block;font-size:1.3rem;line-height:1.15;font-weight:700}.dt small{display:block;font-size:.94rem;line-height:1.3;color:var(--soft);margin-top:2px}
+.ds{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:.94rem;line-height:1.3;color:var(--soft);margin-top:2px}
+.ds em{font-style:normal;font-weight:700}.ds .on{background:var(--gold);color:#1f1420;border-radius:8px;padding:1px 8px}.ds .ok{color:var(--good);display:flex;align-items:center}.ds svg{width:1.15em;height:1.15em;margin-right:4px}
+#other{border-top:1px solid var(--edge);margin:0;padding:8px 12px;line-height:1.25}
 .foot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .foot{margin-top:18px}.by{color:var(--soft);font-size:.86rem;text-align:center;margin-top:18px!important}
 #nosave{margin-top:18px;color:var(--soft)}
@@ -127,8 +135,8 @@ h1,h2,p{margin:0}
 .ctl{width:100%;position:relative;flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;padding-bottom:8px}.saying .tools,.saying .pad{visibility:hidden}
 .tools,.pad{display:flex;justify-content:center;gap:8px;padding:0 8px;width:100%}
 .tools{margin-top:8px}
-.tool{flex:1 1 0;height:var(--th);border-radius:14px;background:var(--paper);border:1px solid var(--edge);border-bottom-width:3px;font-weight:650;font-size:1rem;line-height:1.1;display:flex;align-items:center;justify-content:center;padding:0 4px}
-.tool svg{width:24px;height:24px;flex:none;margin-right:7px}
+.tool{flex:1 1 0;height:var(--th);border-radius:14px;background:var(--paper);border:1px solid var(--edge);border-bottom-width:3px;font-weight:650;font-size:var(--tl,.88rem);line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 2px;white-space:nowrap}
+.tool svg{width:23px;height:23px;flex:none;margin:0 0 1px}
 .tool.on{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
 .pad{flex-wrap:wrap;margin-top:8px;gap:8px}
 .key{height:var(--kh);width:var(--kw);border-radius:14px;background:var(--key);border:1px solid var(--edge);border-bottom-width:3px;font-size:var(--ks);line-height:1;font-weight:700;display:flex;align-items:center;justify-content:center;color:var(--ink)}
@@ -197,6 +205,9 @@ h1,h2,p{margin:0}
 .learning .tools,.learning #wipe{display:none}
 /* a phone on its side */
 .sideways #play{flex-flow:row wrap;align-content:flex-start;justify-content:center}.sideways .head{width:100%}.sideways .stage{padding:6px 0 0 8px}.sideways .ctl{flex:1 1 0;max-width:420px}
+/* a tablet or a wide window: the keys and the words are as wide as the board and right under it, and it all sits a little above the middle */
+.tablet .stage{padding-top:calc(6px + var(--top,0px))}.tablet .ctl{align-items:center;justify-content:flex-start}.tablet .panel{left:calc(50% - var(--pw)/2);right:auto;width:var(--pw);bottom:auto;height:var(--ph)}
+.tablet .coach{max-width:560px}.tablet .reading .coach,.tabside .reading .coach{flex:0 1 auto}.tablet .coach>:first-child{margin-top:0}.tabside .ctl{align-items:center;align-self:stretch}.tabside .panel{justify-content:center}.tablet .panel .say,.tabside .panel .say{flex:0 1 auto}.tablet .btns,.tabside .btns{margin-top:18px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 </style>
@@ -214,6 +225,7 @@ h1,h2,p{margin:0}
     <h1 class="name" aria-label="Nine Panes"><svg viewBox="20 0 5721 980" aria-hidden="true"><path d="M866 10Q881 10 881 25V55Q881 70 866 70Q829 70 811 97Q793 124 793 165V745Q793 760 778 760H709Q699 760 691 751L218 207V605Q218 645 236 672Q255 700 292 700Q307 700 307 715V745Q307 760 292 760H45Q30 760 30 745V715Q30 700 45 700Q82 700 100 672Q118 645 118 605V95Q103 82 88 76Q74 70 55 70Q40 70 40 55V25Q40 10 55 10H228Q239 10 246 19L693 529V165Q693 124 674 97Q656 70 619 70Q604 70 604 55V25Q604 10 619 10ZM1208 700Q1223 700 1223 715V745Q1223 760 1206 760H923Q906 760 906 745V715Q906 700 921 700H923Q960 700 978 672Q995 645 995 605V499Q995 476 992 453Q988 430 976 413Q964 396 936 393Q924 392 924 380V346Q924 340 928 338Q932 335 939 333Q1018 307 1060 280Q1103 252 1123 231Q1125 229 1127 229H1130Q1132 229 1132 231V604Q1132 644 1150 672Q1168 700 1205 700ZM1065 20Q1091 20 1116 45Q1141 70 1141 95Q1141 120 1116 145Q1091 170 1065 170Q1041 170 1015 145Q990 121 990 95Q990 70 1015 45Q1040 20 1065 20ZM1817 434V605Q1817 660 1834 680Q1852 700 1881 700H1889Q1904 700 1904 715V745Q1904 760 1889 760H1623Q1608 760 1608 745V715Q1608 700 1623 700H1630Q1651 700 1664 680Q1677 660 1677 605V434Q1677 386 1662 360Q1647 335 1605 335Q1580 335 1555 348Q1530 360 1511 380Q1492 399 1483 421V605Q1483 645 1500 672Q1518 700 1547 700H1549Q1564 700 1564 715V745Q1564 760 1549 760H1268Q1253 760 1253 745V715Q1253 700 1268 700H1270Q1307 700 1325 672Q1343 645 1343 605V479Q1343 452 1340 427Q1336 402 1324 384Q1311 367 1283 364Q1272 363 1272 351V317Q1272 307 1286 304Q1358 293 1410 270Q1461 247 1481 233Q1486 229 1489 229H1490Q1492 229 1492 231Q1492 233 1491 239L1474 362Q1488 339 1511 312Q1534 286 1568 266Q1602 247 1647 247Q1701 247 1735 263Q1769 279 1786 306Q1804 333 1810 366Q1817 399 1817 434ZM2094 581Q2111 623 2148 656Q2186 689 2244 689Q2276 689 2311 671Q2346 653 2372 615Q2375 610 2380 610Q2385 610 2390 613Q2396 616 2420 630Q2424 633 2424 638Q2424 645 2418 655Q2390 707 2342 740Q2294 773 2217 773Q2134 773 2074 736Q2014 699 1982 638Q1949 577 1949 505Q1949 436 1970 386Q1990 337 2024 306Q2058 276 2100 262Q2143 247 2187 247Q2237 247 2275 266Q2313 286 2340 316Q2366 346 2380 380Q2393 413 2393 442Q2393 450 2384 454ZM2243 438Q2243 390 2220 359Q2197 328 2162 328Q2121 328 2097 360Q2073 393 2073 442Q2073 457 2074 479Q2076 501 2082 519ZM2963 605Q2963 645 2978 672Q2993 700 3030 700H3036Q3051 700 3051 715V745Q3051 760 3036 760H2729Q2714 760 2714 745V715Q2714 700 2729 700H2736Q2774 700 2788 672Q2803 645 2803 605V165Q2803 124 2788 97Q2772 70 2731 70H2730Q2715 70 2715 55V25Q2715 10 2730 10H3097Q3178 10 3238 42Q3298 73 3331 124Q3364 174 3364 231Q3364 295 3333 346Q3302 398 3231 428Q3160 458 3038 458H2963ZM3021 387Q3121 387 3168 350Q3214 314 3214 231Q3214 162 3171 116Q3128 70 3053 70H2957V387ZM3917 575Q3917 611 3928 640Q3939 668 3976 673Q3988 674 3988 686V719Q3988 733 3973 733Q3924 733 3892 738Q3859 744 3836 752Q3812 761 3789 771Q3785 773 3782 773H3779Q3777 773 3777 769Q3777 765 3779 750Q3781 734 3784 714Q3786 695 3788 681Q3783 694 3766 716Q3750 738 3718 756Q3687 773 3636 773Q3602 773 3564 759Q3525 745 3491 714Q3457 683 3436 632Q3414 582 3414 509Q3414 416 3448 358Q3481 301 3534 274Q3588 247 3648 247Q3697 247 3738 262Q3779 277 3810 305Q3836 294 3854 284Q3873 275 3886 265Q3891 261 3896 257Q3902 253 3909 249Q3912 247 3914 247H3915Q3917 247 3917 249ZM3777 418Q3774 398 3762 374Q3751 349 3728 332Q3705 314 3666 314Q3618 314 3591 338Q3564 361 3554 398Q3543 435 3543 477Q3543 573 3582 629Q3620 685 3681 685Q3717 685 3738 670Q3758 654 3767 638Q3776 622 3777 619ZM4582 434V605Q4582 660 4600 680Q4617 700 4646 700H4654Q4669 700 4669 715V745Q4669 760 4654 760H4388Q4373 760 4373 745V715Q4373 700 4388 700H4395Q4416 700 4429 680Q4442 660 4442 605V434Q4442 386 4427 360Q4412 335 4370 335Q4345 335 4320 348Q4295 360 4276 380Q4257 399 4248 421V605Q4248 645 4266 672Q4283 700 4312 700H4314Q4329 700 4329 715V745Q4329 760 4314 760H4033Q4018 760 4018 745V715Q4018 700 4033 700H4035Q4072 700 4090 672Q4108 645 4108 605V479Q4108 452 4104 427Q4101 402 4088 384Q4076 367 4048 364Q4037 363 4037 351V317Q4037 307 4051 304Q4123 293 4174 270Q4226 247 4246 233Q4251 229 4254 229H4255Q4257 229 4257 231Q4257 233 4256 239L4239 362Q4253 339 4276 312Q4299 286 4333 266Q4367 247 4412 247Q4466 247 4500 263Q4534 279 4552 306Q4569 333 4576 366Q4582 399 4582 434ZM4859 581Q4876 623 4914 656Q4951 689 5009 689Q5041 689 5076 671Q5111 653 5137 615Q5140 610 5145 610Q5150 610 5156 613Q5161 616 5185 630Q5189 633 5189 638Q5189 645 5183 655Q5155 707 5107 740Q5059 773 4982 773Q4899 773 4839 736Q4779 699 4746 638Q4714 577 4714 505Q4714 436 4734 386Q4755 337 4789 306Q4823 276 4866 262Q4908 247 4952 247Q5002 247 5040 266Q5078 286 5104 316Q5131 346 5144 380Q5158 413 5158 442Q5158 450 5149 454ZM5008 438Q5008 390 4985 359Q4962 328 4927 328Q4886 328 4862 360Q4838 393 4838 442Q4838 457 4840 479Q4841 501 4847 519ZM5651 415Q5645 418 5641 418Q5634 418 5628 411Q5583 354 5534 331Q5485 308 5449 308Q5423 308 5401 319Q5379 330 5379 359Q5379 381 5396 396Q5412 410 5438 419Q5464 428 5491 435Q5530 444 5570 456Q5609 468 5642 488Q5675 507 5696 536Q5716 565 5716 609Q5716 656 5690 693Q5665 730 5618 752Q5571 773 5506 773Q5475 773 5446 766Q5416 758 5390 746Q5384 743 5381 743Q5374 743 5374 750Q5374 752 5376 758Q5378 764 5378 766Q5378 774 5366 774H5330Q5319 774 5313 764L5227 603Q5224 597 5224 594Q5224 587 5232 582L5263 564Q5269 561 5272 561Q5278 561 5283 570Q5332 643 5390 674Q5449 705 5510 705Q5606 705 5606 648Q5606 622 5582 605Q5559 588 5524 577Q5490 566 5455 558Q5391 542 5353 522Q5315 501 5296 478Q5277 454 5270 430Q5264 407 5264 385Q5264 325 5310 286Q5356 247 5435 247Q5482 247 5518 260Q5554 272 5568 280Q5572 282 5574 282Q5577 282 5577 278Q5577 275 5574 266Q5573 261 5572 258Q5572 256 5572 254Q5572 244 5585 244H5611Q5624 244 5628 255L5678 382Q5681 388 5681 392Q5681 399 5673 403Z"/></svg></h1>
     <p class="sub">Sudoku and number cages, no rush.</p>
     <button id="go" class="big" hidden></button>
+    <div class="kind daily"><button id="day"></button><button class="link" id="other" hidden></button></div>
     <div class="kind"><div class="kh"><svg viewBox="0 0 50 50" fill="none" stroke="currentColor" aria-hidden="true"><rect x="2" y="2" width="46" height="46" rx="7" stroke-width="3"/><path d="M17.300 3V47M32.700 3V47M3 17.300H47M3 32.700H47" stroke-width="2"/><path d="M8.6 8.9Q8.8 8.9 8.9 8.9Q9.1 8.9 9.3 8.9Q10.1 8.9 10.8 9.2Q11.5 9.4 11.9 10.0Q12.3 10.6 12.3 11.5Q12.3 12.2 12.0 12.8Q11.6 13.4 11.1 13.8Q10.5 14.1 9.8 14.3Q9.0 14.5 8.2 14.5Q7.7 14.5 7.2 14.4Q7.0 14.4 7.0 14.3Q6.9 14.1 6.9 14.0Q6.9 13.9 6.9 13.7Q6.9 13.7 7.0 13.6Q7.0 13.6 7.1 13.6Q7.3 13.7 7.6 13.7Q7.8 13.7 8.1 13.7Q8.7 13.7 9.3 13.5Q9.8 13.3 10.1 12.8Q10.4 12.2 10.4 11.4Q10.4 10.7 10.1 10.3Q9.8 9.9 9.4 9.8Q8.9 9.6 8.4 9.6Q8.3 9.6 8.0 9.6Q7.8 9.7 7.6 9.7Q7.5 9.7 7.4 9.7Q7.3 9.7 7.3 9.6L7.9 6.3Q7.9 6.1 8.1 6.1H9.8Q10.0 6.1 10.3 6.1Q10.6 6.1 11.0 6.1Q11.3 6.0 11.6 5.9Q11.9 5.8 12.0 5.7L12.0 5.6Q12.1 5.5 12.1 5.5Q12.2 5.5 12.2 5.5L12.6 5.7Q12.7 5.8 12.7 5.9Q12.7 5.9 12.7 6.0L11.9 7.2Q11.9 7.3 11.8 7.3Q11.8 7.3 11.7 7.3Q11.7 7.2 11.6 7.2Q11.6 7.1 11.5 7.1Q11.5 7.1 11.4 7.1H9.0Z" fill="currentColor" stroke="none"/><path d="M40.2 5.5Q41.0 5.5 41.6 5.8Q42.2 6.1 42.5 6.6Q42.8 7.1 42.8 7.7Q42.8 8.3 42.4 8.9Q42.0 9.4 41.5 9.7Q42.2 10.1 42.7 10.7Q43.1 11.3 43.1 12.1Q43.1 12.9 42.7 13.4Q42.3 13.9 41.6 14.2Q41.0 14.5 40.1 14.5Q38.9 14.5 38.1 13.9Q37.3 13.2 37.3 12.1Q37.3 11.3 37.8 10.8Q38.2 10.4 38.9 10.1Q38.5 9.8 38.2 9.5Q37.9 9.2 37.7 8.8Q37.5 8.3 37.5 7.8Q37.5 7.1 37.9 6.6Q38.2 6.1 38.8 5.8Q39.5 5.5 40.2 5.5ZM40.2 6.2Q39.7 6.2 39.3 6.6Q39.0 7.0 39.0 7.7Q39.0 8.1 39.2 8.4Q39.5 8.7 39.8 9.0Q40.2 9.2 40.4 9.3Q41.0 9.1 41.3 8.7Q41.6 8.2 41.6 7.7Q41.6 7.3 41.4 7.0Q41.3 6.6 41.0 6.4Q40.7 6.2 40.2 6.2ZM39.9 10.6Q39.2 10.8 38.9 11.2Q38.6 11.6 38.6 12.1Q38.6 12.5 38.7 12.9Q38.9 13.3 39.2 13.5Q39.6 13.8 40.1 13.8Q40.9 13.8 41.2 13.4Q41.6 13.0 41.6 12.3Q41.6 11.9 41.4 11.6Q41.2 11.3 41.0 11.1Q40.7 10.9 40.4 10.8Q40.2 10.7 39.9 10.6Z" fill="currentColor" stroke="none"/><path d="M22.5 22.9Q22.3 22.9 22.3 22.8Q22.2 22.7 22.2 22.6Q22.1 22.4 22.1 22.2Q22.1 21.8 22.4 21.4Q22.7 21.0 23.3 20.7Q23.8 20.5 24.6 20.5Q25.8 20.5 26.5 20.9Q27.1 21.4 27.1 22.3Q27.1 23.0 26.7 23.5Q26.2 24.0 25.5 24.3Q26.6 24.4 27.2 25.0Q27.9 25.6 27.9 26.6Q27.9 27.6 27.4 28.2Q26.8 28.9 25.9 29.2Q25.0 29.5 23.8 29.5Q23.3 29.5 22.7 29.4Q22.5 29.4 22.5 29.3L22.4 28.7Q22.4 28.6 22.5 28.6Q22.5 28.5 22.6 28.6Q22.9 28.6 23.2 28.6Q23.4 28.7 23.7 28.7Q24.4 28.7 24.9 28.5Q25.4 28.2 25.7 27.8Q26.0 27.3 26.0 26.6Q26.0 25.7 25.6 25.4Q25.1 25.0 24.4 25.0Q24.0 25.0 23.7 25.1Q23.5 25.1 23.3 25.1Q23.2 25.1 23.2 25.0L23.1 24.5Q23.1 24.5 23.1 24.4Q23.2 24.4 23.3 24.4Q24.3 24.0 24.8 23.5Q25.4 22.9 25.4 22.3Q25.4 21.7 25.2 21.5Q24.9 21.2 24.5 21.2Q24.2 21.2 23.9 21.4Q23.6 21.6 23.6 22.0Q23.6 22.4 23.7 22.7Q23.9 23.0 23.9 23.1Q23.9 23.2 23.8 23.2Z" fill="currentColor" stroke="none"/><path d="M13.0 39.4Q13.0 40.5 12.8 41.4Q12.6 42.3 12.1 43.0Q11.7 43.7 10.9 44.1Q10.1 44.5 9.1 44.5Q8.5 44.5 8.0 44.3Q7.5 44.2 7.2 43.9Q6.9 43.7 6.7 43.4Q6.6 43.2 6.6 43.0Q6.6 42.9 6.6 42.8L7.6 41.9Q7.7 41.8 7.7 41.9Q7.8 41.9 7.8 42.0Q7.8 42.0 7.8 42.1Q7.9 42.8 8.2 43.3Q8.6 43.7 9.2 43.7Q10.1 43.7 10.6 43.0Q11.1 42.3 11.3 41.0Q10.9 41.2 10.5 41.3Q10.1 41.3 9.7 41.3Q8.8 41.3 8.1 40.9Q7.4 40.5 7.0 39.8Q6.7 39.2 6.7 38.4Q6.7 37.5 7.1 36.8Q7.5 36.2 8.3 35.8Q9.0 35.5 9.9 35.5Q10.7 35.5 11.3 35.8Q11.9 36.1 12.3 36.7Q12.7 37.2 12.8 37.9Q13.0 38.6 13.0 39.4ZM11.4 38.8Q11.4 38.4 11.3 38.0Q11.1 37.6 10.9 37.2Q10.7 36.9 10.4 36.6Q10.0 36.4 9.6 36.4Q9.1 36.4 8.8 36.6Q8.5 36.8 8.4 37.2Q8.3 37.5 8.3 37.9Q8.3 38.3 8.3 38.7Q8.4 39.1 8.6 39.5Q8.8 39.9 9.1 40.2Q9.5 40.5 9.9 40.5Q10.5 40.5 10.8 40.2Q11.1 39.9 11.3 39.5Q11.4 39.1 11.4 38.8Z" fill="currentColor" stroke="none"/><path d="M43.4 41.9Q43.4 42.1 43.3 42.1H41.9V44.3Q41.9 44.5 41.7 44.5H40.7Q40.5 44.5 40.5 44.3V42.1H37.1Q37.0 42.1 37.0 41.9V41.2Q37.0 41.0 37.0 40.9Q37.4 40.3 37.8 39.8Q38.3 39.3 38.7 38.9Q39.0 38.4 39.3 37.9Q39.5 37.4 39.5 36.9Q39.5 36.4 39.2 35.8Q39.2 35.7 39.2 35.6Q39.2 35.5 39.3 35.5L41.0 35.9Q41.3 35.9 41.3 36.1Q41.4 36.2 41.4 36.3Q41.4 36.4 41.4 36.5Q41.4 36.9 41.2 37.4Q40.9 37.9 40.6 38.4Q40.2 38.9 39.8 39.4Q39.4 39.9 39.0 40.3Q38.6 40.8 38.4 41.1H40.5V39.8Q40.5 39.7 40.7 39.6L41.8 39.4Q41.8 39.4 41.9 39.5Q41.9 39.5 41.9 39.6V41.1H43.3Q43.4 41.1 43.4 41.2Z" fill="currentColor" stroke="none"/></svg><div><h2>Sudoku</h2><p>1 to 9 in every row, column and box.</p></div></div><div class="levs" id="lev-s"></div></div>
     <div class="kind"><div class="kh"><svg viewBox="0 0 50 50" fill="none" stroke="currentColor" aria-hidden="true"><rect x="2" y="2" width="46" height="46" rx="7" stroke-width="3"/><path d="M25 3V25H47M25 25V47" stroke-width="3"/><path d="M3 25H25M25 36" stroke-width="1.200" opacity=".55"/><path d="M13.6 14.6Q13.6 15.5 13.2 16.2Q12.8 16.8 12.0 17.2Q11.3 17.5 10.4 17.5Q9.7 17.5 9.1 17.2Q8.5 16.9 8.1 16.3Q7.7 15.8 7.5 15.1Q7.3 14.4 7.3 13.6Q7.3 12.5 7.5 11.6Q7.8 10.7 8.3 10.0Q8.8 9.3 9.5 8.9Q10.2 8.5 11.2 8.5Q11.8 8.5 12.3 8.7Q12.8 8.8 13.1 9.1Q13.4 9.3 13.6 9.6Q13.7 9.8 13.7 10.0Q13.7 10.1 13.7 10.2L12.7 11.1Q12.6 11.2 12.6 11.1Q12.6 11.1 12.5 11.0Q12.5 11.0 12.5 10.9Q12.4 10.2 12.1 9.7Q11.7 9.3 11.1 9.3Q10.2 9.3 9.7 10.0Q9.2 10.7 9.0 12.0Q9.4 11.8 9.8 11.7Q10.2 11.7 10.6 11.7Q11.5 11.7 12.2 12.1Q12.9 12.5 13.3 13.2Q13.6 13.8 13.6 14.6ZM8.9 14.2Q8.9 14.6 9.0 15.0Q9.2 15.4 9.4 15.8Q9.6 16.1 9.9 16.4Q10.3 16.6 10.7 16.6Q11.2 16.6 11.5 16.4Q11.8 16.2 11.9 15.8Q12.0 15.5 12.0 15.1Q12.0 14.7 12.0 14.3Q11.9 13.9 11.7 13.5Q11.5 13.1 11.2 12.8Q10.8 12.5 10.4 12.5Q9.8 12.5 9.5 12.8Q9.2 13.1 9.0 13.5Q8.9 13.9 8.9 14.2Z" fill="currentColor" stroke="none"/><path d="M15.500 13.500H20.500M18 11V16" stroke-width="1.800"/><path d="M31.0 10.9Q30.8 10.9 30.8 10.8Q30.7 10.7 30.7 10.6Q30.6 10.4 30.6 10.2Q30.6 9.8 30.9 9.4Q31.2 9.0 31.8 8.7Q32.3 8.5 33.1 8.5Q34.3 8.5 35.0 8.9Q35.6 9.4 35.6 10.3Q35.6 11.0 35.2 11.5Q34.7 12.0 34.0 12.3Q35.1 12.4 35.7 13.0Q36.4 13.6 36.4 14.6Q36.4 15.6 35.9 16.2Q35.3 16.9 34.4 17.2Q33.5 17.5 32.3 17.5Q31.8 17.5 31.2 17.4Q31.0 17.4 31.0 17.3L30.9 16.7Q30.9 16.6 31.0 16.6Q31.0 16.5 31.1 16.6Q31.4 16.6 31.7 16.6Q31.9 16.7 32.2 16.7Q32.9 16.7 33.4 16.5Q33.9 16.2 34.2 15.8Q34.5 15.3 34.5 14.6Q34.5 13.7 34.1 13.4Q33.6 13.0 32.9 13.0Q32.5 13.0 32.2 13.1Q32.0 13.1 31.8 13.1Q31.7 13.1 31.7 13.0L31.6 12.5Q31.6 12.5 31.6 12.4Q31.7 12.4 31.8 12.4Q32.8 12.0 33.3 11.5Q33.9 10.9 33.9 10.3Q33.9 9.7 33.7 9.5Q33.4 9.2 33.0 9.2Q32.7 9.2 32.4 9.4Q32.1 9.6 32.1 10.0Q32.1 10.4 32.2 10.7Q32.4 11.0 32.4 11.1Q32.4 11.2 32.3 11.2Z" fill="currentColor" stroke="none"/><path d="M38.500 13.500H43" stroke-width="1.800"/><path d="M33.0 32.0Q33.8 32.0 34.4 32.3Q35.0 32.6 35.3 33.1Q35.6 33.6 35.6 34.2Q35.6 34.8 35.2 35.4Q34.8 35.9 34.3 36.2Q35.0 36.6 35.5 37.2Q35.9 37.8 35.9 38.6Q35.9 39.4 35.5 39.9Q35.1 40.4 34.4 40.7Q33.8 41.0 32.9 41.0Q31.7 41.0 30.9 40.4Q30.1 39.7 30.1 38.6Q30.1 37.8 30.6 37.3Q31.0 36.9 31.7 36.6Q31.3 36.3 31.0 36.0Q30.7 35.7 30.5 35.3Q30.3 34.8 30.3 34.3Q30.3 33.6 30.7 33.1Q31.0 32.6 31.6 32.3Q32.3 32.0 33.0 32.0ZM33.0 32.7Q32.5 32.7 32.1 33.1Q31.8 33.5 31.8 34.2Q31.8 34.6 32.0 34.9Q32.3 35.2 32.6 35.5Q33.0 35.7 33.2 35.8Q33.8 35.6 34.1 35.2Q34.4 34.7 34.4 34.2Q34.4 33.8 34.2 33.5Q34.1 33.1 33.8 32.9Q33.5 32.7 33.0 32.7ZM32.7 37.1Q32.0 37.3 31.7 37.7Q31.4 38.1 31.4 38.6Q31.4 39.0 31.5 39.4Q31.7 39.8 32.0 40.0Q32.4 40.3 32.9 40.3Q33.7 40.3 34.0 39.9Q34.4 39.5 34.4 38.8Q34.4 38.4 34.2 38.1Q34.0 37.8 33.8 37.6Q33.5 37.4 33.2 37.3Q33.0 37.2 32.7 37.1Z" fill="currentColor" stroke="none"/><path d="M38.500 35L42.500 39M42.500 35L38.500 39" stroke-width="1.800"/></svg><div><h2>Number cages</h2><p>Like sudoku, with a little arithmetic.</p></div></div><div class="levs" id="lev-c"></div><button class="link" id="tiny" hidden>New to these? Try a tiny one</button></div>
     <div class="foot"><button class="plain" id="how">How to play</button><button class="plain" id="set">Settings</button></div>
@@ -225,7 +237,7 @@ h1,h2,p{margin:0}
   <div class="head" id="head"><button id="back">Home</button><div class="t" id="title"></div><button id="menu">Menu</button><div id="bar" aria-hidden="true"><i></i></div></div>
   <div class="stage"><div id="board" class="board" role="group" aria-label="Puzzle"></div></div>
   <div class="ctl" id="ctl">
-    <div class="tools" id="tools"><button class="tool" id="undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5L3.500 9.500L8 14"/><path d="M4 9.500H14.500A5 5 0 0 1 14.500 19.500H9"/></svg>Undo</button><button class="tool" id="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20L5.200 15.200L16 4.400L19.600 8L8.800 18.800Z"/><path d="M13.500 7L17 10.500"/></svg><span id="notesT">Notes</span></button><button class="tool" id="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17.500C9 14.500 6 13.500 6 9.500A6 6 0 0 1 18 9.500C18 13.500 15 14.500 15 17.500Z"/><path d="M10 21H14"/></svg>Hint</button></div>
+    <div class="tools" id="tools"><button class="tool" id="undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5L3.500 9.500L8 14"/><path d="M4 9.500H14.500A5 5 0 0 1 14.500 19.500H9"/></svg>Undo</button><button class="tool" id="redo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 5L20.500 9.500L16 14"/><path d="M20 9.500H9.500A5 5 0 0 0 9.500 19.500H15"/></svg>Redo</button><button class="tool" id="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20L5.200 15.200L16 4.400L19.600 8L8.800 18.800Z"/><path d="M13.500 7L17 10.500"/></svg><span id="notesT">Notes</span></button><button class="tool" id="hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17.500C9 14.500 6 13.500 6 9.500A6 6 0 0 1 18 9.500C18 13.500 15 14.500 15 17.500Z"/><path d="M10 21H14"/></svg>Hint</button></div>
     <div class="coach" id="coach" hidden></div>
     <div class="pad" id="pad"></div>
     <div class="panel" id="panel" hidden></div>
@@ -2427,14 +2439,17 @@ const ABOUT={s:[],c:['','4 by 4','5 by 5','6 by 6','7 by 7']};
 const KEY='two-number-puzzles:1';
 
 // ---- what is kept: settings, how many are solved, and one open puzzle for each level
-let S={set:{look:'auto',size:1,mark:false,tidy:true,same:true,sound:true,music:true,tuned:1},seed:0,count:{},at:{},games:{},last:null,read:{}},keeps=true;
+let S={set:{look:'auto',size:1,mark:false,tidy:true,same:true,sound:true,music:true,tuned:1},seed:0,count:{},at:{},games:{},last:null,read:{},done:{}},keeps=true;
 const load=()=>{let t=null;try{t=localStorage.getItem(KEY)}catch(e){keeps=false}
   if(!t)try{const h=window.claude&&window.claude.hot;if(h&&h.data)t=JSON.stringify(h.data)}catch(e){}
   try{const o=JSON.parse(t);if(o&&typeof o==='object'){for(const k in S)if(o[k]&&typeof o[k]==='object'&&!Array.isArray(o[k]))S[k]=Object.assign({},S[k],o[k]);if(!(o.set&&o.set.tuned))S.set.music=true;S.seed=o.seed>>>0;S.last=o.last}}catch(e){}
   if(!S.seed)S.seed=1+Math.floor(Math.random()*1e9);
   for(const id of Object.keys(S.games))if(!sound(id,S.games[id]))delete S.games[id];
-  if(!S.games[S.last])S.last=null};
-function sound(id,g){try{const p=E.parse(g.p),n=p.N*p.N;return /^[sc][1-4]$/.test(id)&&p.kind===id[0]&&p.answer.length===n&&p.answer.every(d=>d>=1&&d<=p.N)&&g.v.length===n&&g.n.length===n&&g.v.every((d,c)=>d>=0&&d<=p.N&&d===(d|0)&&(!p.given[c]||d===p.given[c]))&&g.n.every(m=>m===(m|0)&&m>=0&&m<1<<p.N)&&(Array.isArray(g.u)||(g.u=[]))}catch(e){return false}}
+  for(const i in S.done)if(!isDay(i))delete S.done[i];
+  if(!S.games[S.last])S.last=null;tidyDays()};
+// a list of moves to take back or bring back: [square, number, notes] each
+const moves=(a,p)=>Array.isArray(a)&&a.every(u=>Array.isArray(u)&&u.length&&u.every(m=>Array.isArray(m)&&m.length===3&&m.every(x=>x===(x|0)&&x>=0)&&m[0]<p.N*p.N&&!p.given[m[0]]&&m[1]<=p.N&&m[2]<1<<p.N))?a:[];
+function sound(id,g){try{const p=E.parse(g.p),n=p.N*p.N,l=isDay(id)?g.l:id;return /^[sc][1-4]$/.test(l)&&p.kind===l[0]&&p.answer.length===n&&p.answer.every(d=>d>=1&&d<=p.N)&&g.v.length===n&&g.n.length===n&&g.v.every((d,c)=>d>=0&&d<=p.N&&d===(d|0)&&(!p.given[c]||d===p.given[c]))&&g.n.every(m=>m===(m|0)&&m>=0&&m<1<<p.N)&&!!(g.u=moves(g.u,p))&&!!(g.r=moves(g.r,p))}catch(e){return false}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));keeps=true}catch(e){keeps=false}};
 
 // ---- the next puzzle of a level. the list is gone through in its own order for each phone; after the last one it starts
@@ -2449,18 +2464,41 @@ function turn(text,r){
   return [N,a,m,out.join('')].join('|')}
 function nextPuzzle(id){const L=PUZZLES[id],k=S.at[id]|0,round=Math.floor(k/L.length),order=mix([...L.keys()],rand(S.seed+id.charCodeAt(1)*77+id.charCodeAt(0)+round*1009));S.at[id]=k+1;return turn(L[order[k%L.length]],rand(S.seed+k*7919+id.charCodeAt(0)*31+id.charCodeAt(1)))}
 
+// ---- the puzzle of the day: the same for everyone, worked out from the phone's own date, with nothing fetched.
+// Gentle on Monday and harder toward Sunday; the two kinds take turns, and swap their days every other week.
+// Each day is known by its date ("d2026-12-23"), so a puzzle belongs to its day whatever the clock does later: one that is open at
+// midnight goes on, a clock set wrong only shows another day, and coming back to the right date finds that day as it was left.
+// Don't change WEEK, the seed or the order of the puzzle lists: that would change days people have already seen.
+const WEEK=[['s1','c1','s2','c2','s3','c3','s4'],['c1','s1','c2','s2','c3','s3','c4']],DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+let shift=0;                         // the test version can look at other days
+const isDay=i=>/^d\d{4}-\d\d-\d\d$/.test(i),two=n=>String(n).padStart(2,'0');
+function today(){const t=new Date();t.setDate(t.getDate()+shift);return 'd'+String(t.getFullYear()).padStart(4,'0')+'-'+two(t.getMonth()+1)+'-'+two(t.getDate())}
+function dayPlan(i){
+  const [y,m,d]=i.slice(1).split('-').map(Number),n=Math.round(Date.UTC(y,m-1,d)/864e5)-4,w=Math.floor(n/7),dow=n-7*w,odd=w&1,pair=(w-odd)/2,l=WEEK[odd][dow];      // Jan 5, 1970 was a Monday
+  const L=PUZZLES[l],k=l[1]==='4'?pair:pair*2+odd,round=Math.floor(k/L.length),code=l.charCodeAt(0)*31+l.charCodeAt(1);
+  return {l,day:DAYS[dow],date:MONTHS[m-1]+' '+d,short:MONTHS[m-1].slice(0,3)+' '+d,d,mon:MONTHS[m-1].slice(0,3),text:()=>turn(L[mix([...L.keys()],rand(90210+code+round*1009))[k-round*L.length]],rand(4711+code+k*7919))}}
+const levOf=i=>isDay(i)?(S.games[i]||g||{}).l:i,nameOf=i=>isDay(i)?'Daily puzzle, '+dayPlan(i).short:KIND[i[0]]+', '+LEVELS[i[1]].toLowerCase();
+const likeIt=l=>l[0]==='s'?LEVELS[l[1]].toLowerCase()+' sudoku':LEVELS[l[1]].toLowerCase()+' number cages';
+// days that were opened but not touched are let go, and of the unfinished ones the latest 14 stay
+function tidyDays(){const t=today(),all=Object.keys(S.games).filter(isDay).sort(),drop=all.filter(i=>i!==t&&i!==id&&!S.games[i].u.length),keep=all.filter(i=>!drop.includes(i));
+  for(const i of [...drop,...keep.slice(0,-14).filter(i=>i!==t&&i!==id)])delete S.games[i];if(!S.games[S.last])S.last=null;
+  for(const i of Object.keys(S.done).sort().slice(0,-400))delete S.done[i]}
+const otherDays=()=>Object.keys(S.games).filter(i=>isDay(i)&&i!==today()&&i!==S.last&&S.games[i].u.length).sort().reverse();
+function dayDone(){const t=today(),q=dayPlan(t);sheet(`<h2>Solved for today</h2><p>You’ve done the puzzle for ${q.day}, ${q.date}. A new one comes tomorrow.</p><button class="big" data-a="like">Play ${q.l[0]!=='s'?'':/^s[14]/.test(q.l)?'an ':'a '}${likeIt(q.l)}</button><button class="plain" data-a="redo">Do this one again</button><button class="plain" data-a="shut">Close</button>`,{like(){shut();open(q.l)},redo(){shut();open(t,true)}})}
+function pickDay(){const L=otherDays();if(L.length===1)return open(L[0]);sheet('<h2>Unfinished daily puzzles</h2>'+L.map(i=>{const q=dayPlan(i),G=S.games[i],n=G.v.filter(x=>!x).length;return `<button class="row" data-a="day" data-v="${i}"><span>${q.day}, ${q.date}<small>${KIND[G.l[0]]}, ${LEVELS[G.l[1]].toLowerCase()}: ${n} ${n===1?'square':'squares'} left</small></span></button>`}).join('')+'<button class="big" data-a="shut">Close</button>',{day(b){shut();open(b.dataset.v)}})}
+
 // ---- the open puzzle
 let id=null,g=null,p=null,sel=-1,look=0,noting=false,flags=new Set(),hint=null,won=false,busy=null,cells=[],fresh=-1,learn=null;
 const wrongNow=()=>{const w=[];g.v.forEach((d,c)=>{if(d&&!p.given[c]&&d!==p.answer[c])w.push(c)});return w};
 function open(which,anew){
-  uncover();learn=null;tidyLearn();id=which;if(anew||!S.games[id]){const t=nextPuzzle(id),q=E.parse(t);S.games[id]={p:t,v:q.given.slice(),n:Array(q.N*q.N).fill(0),u:[]}}
+  uncover();learn=null;tidyLearn();id=which;if(anew||!S.games[id]){const D=isDay(id)&&dayPlan(id),t=D?D.text():nextPuzzle(id),q=E.parse(t);S.games[id]={p:t,v:q.given.slice(),n:Array(q.N*q.N).fill(0),u:[],r:[]};if(D)S.games[id].l=D.l}
   g=S.games[id];p=E.parse(g.p);S.last=id;sel=-1;look=0;noting=false;flags=new Set();hint=null;won=false;save();
-  $('home').hidden=true;$('play').hidden=false;$('title').textContent=KIND[id[0]]+', '+LEVELS[id[1]].toLowerCase();panel();build();layout();draw();
-  if(!S.read[id[0]]){S.read[id[0]]=1;save();if(id[0]==='c')newToCages()}
+  $('home').hidden=true;$('play').hidden=false;$('title').textContent=nameOf(id).replace(/ (\d+)$/,'\u00a0$1');panel();build();layout();draw();
+  const k=p.kind;if(!S.read[k]){S.read[k]=1;save();if(k==='c')newToCages()}
 }
 // ---- the title page, on every fresh start
 function cover(){const h=$('home'),l=S.games[S.last]&&S.games[S.last].u.length?S.last:null;h.classList.add('front');$('cover').hidden=false;$('wrap').inert=true;h.scrollTop=0;
-  $('resume').hidden=!l;if(l)$('resume').textContent='Keep going with your '+(l[0]==='s'?'sudoku':'number cages');setCover()}
+  $('resume').hidden=!l;if(l)$('resume').textContent='Keep going with '+(l===today()?'today’s puzzle':'your '+(levOf(l)[0]==='s'?'sudoku':'number cages'));setCover()}
 function uncover(){const h=$('home');$('fade').classList.remove('on');if(!h.classList.contains('front'))return;h.classList.remove('front');$('cover').hidden=true;$('wrap').inert=false}
 // Play: fade out, change the page while nothing shows, fade in. The fade also takes a second tap on Play, so that it presses nothing under it
 function begin(){let still=false;try{still=matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){}if(still){uncover();drawHome();return}$('fade').classList.add('on');setTimeout(()=>{if($('home').classList.contains('front')){uncover();drawHome()}else uncover()},220)}
@@ -2473,9 +2511,11 @@ function setCover(){const h=$('home');if(!h.classList.contains('front'))return;
     k=Math.min(W*1.24/390,(H-ct-cb)/306);const free=H-ct-cb-306*k,up=free*.42;px('--ct',ct+up);px('--cb',cb+free-up);seat=ct+up+282*k}
   h.classList.toggle('low',low);h.classList.toggle('across',across);
   const f=k/s;px('--cw',cw);css.setProperty('--fk',f.toFixed(4));px('--fx',x);px('--fy',seat-f*(A-68*s));px('--drop',Math.min(0,A-H-2))}
-function home(){uncover();hint=null;learn=null;tidyLearn();panel();S.last=id&&S.games[id]?id:S.last;save();$('play').hidden=true;$('home').hidden=false;drawHome();sky();$('home').scrollTop=0}
-// every change goes through here, so that Undo can take it back
-function change(list){const u=[];for(const [c,v,n] of list)if(g.v[c]!==v||g.n[c]!==n){u.push([c,g.v[c],g.n[c]]);g.v[c]=v;g.n[c]=n;flags.delete(c)}if(u.length){g.u.push(u);if(g.u.length>400)g.u.shift()}return u.length}
+function home(){uncover();hint=null;learn=null;tidyLearn();panel();S.last=id&&S.games[id]?id:S.last;tidyDays();save();$('play').hidden=true;$('home').hidden=false;drawHome();sky();$('home').scrollTop=0}
+// every change goes through here, so that Undo can take it back. A new one leaves nothing to redo
+function change(list){const u=[];for(const [c,v,n] of list)if(g.v[c]!==v||g.n[c]!==n){u.push([c,g.v[c],g.n[c]]);g.v[c]=v;g.n[c]=n;flags.delete(c)}if(u.length){g.u.push(u);if(g.u.length>400)g.u.shift();g.r=[]}return u.length}
+// takes a move back (from g.u to g.r) or brings it back (from g.r to g.u)
+function step(from,to){const u=from.pop();to.push(u.map(([c])=>[c,g.v[c],g.n[c]]));let num=0;for(const [c,v,n] of u){if(v&&v!==g.v[c])num=v;g.v[c]=v;g.n[c]=n;flags.delete(c)}sel=u[0][0];look=0;return num}
 function put(d,sure){
   if(won)return;if(learn)return learnPut(d);
   if(sel<0){look=look===d?0:d;draw();return}
@@ -2487,13 +2527,15 @@ function put(d,sure){
   change(list);fresh=c;look=0;save();draw();Sound.play('place',d);if(g.v.some(x=>!x))light(c);finished(c);
 }
 function wipe(){if(won||sel<0||p.given[sel])return;if(g.v[sel]||g.n[sel])Sound.play('away');change([[sel,0,0]]);save();draw()}
-function undo(){if(won)return;const u=g.u.pop();if(!u)return;Sound.play('away');for(const [c,v,n] of u){g.v[c]=v;g.n[c]=n;flags.delete(c)}sel=u[0][0];look=0;save();draw()}
+function undo(){if(won||!g.u.length)return;Sound.play('away');step(g.u,g.r=g.r||[]);save();draw()}
+function redo(){if(won||!g.r||!g.r.length)return;const d=step(g.r,g.u);if(d){Sound.play('place',d);fresh=sel}else Sound.play('jot');save();draw();finished(sel)}
 function finished(from=0){
   if(g.v.some(d=>!d))return;
   const w=wrongNow();
   if(w.length){tell('Every square is full, but something isn’t right yet.',[['I’ll look myself',panel],['Show me where',()=>{flags=new Set(w);panel();draw()}]]);return}
-  won=true;sel=-1;look=0;S.count[id]=(S.count[id]|0)+1;delete S.games[id];S.last=null;save();draw();sunset(from);
-  const words=['Solved!','You did it!','All done, and all right!','Beautifully done!'];
+  const words=['Solved!','You did it!','All done, and all right!','Beautifully done!'],D=isDay(id)&&dayPlan(id);
+  won=true;sel=-1;look=0;if(D)S.done[id]=1;else S.count[id]=(S.count[id]|0)+1;delete S.games[id];S.last=null;save();draw();sunset(from);
+  if(D){const t=today(),l=g.l,now=id===t;tell('',[['Home',home],now||S.done[t]?['Another like it',()=>{$('board').classList.remove('won');open(l)}]:['Today’s puzzle',()=>{$('board').classList.remove('won');open(today())}]],words[(Object.keys(S.done).length-1)%words.length],now?'That’s today’s puzzle. A new one comes tomorrow.':`That was the puzzle for ${D.day}, ${D.date}.`);$('panel').classList.add('win');return}
   tell('',[['Home',home],['Next puzzle',()=>{$('board').classList.remove('won');open(id,true)}]],words[(S.count[id]-1)%words.length],S.count[id]===1?'That’s your first '+LEVELS[id[1]].toLowerCase()+' one.':'That makes '+S.count[id]+' '+LEVELS[id[1]].toLowerCase()+' ones.');$('panel').classList.add('win');
 }
 // the rows, columns, boxes and cages that this number has just finished: a light runs along them
@@ -2554,7 +2596,7 @@ function draw(){
   fresh=-1;
   $('board').classList.toggle('hinting',!!H);$('play').classList.toggle('noting',noting);
   $('notes').classList.toggle('on',noting);$('notes').setAttribute('aria-pressed',noting);
-  $('undo').style.opacity=g.u.length?1:.45;
+  for(const [b,l] of [['undo',g.u],['redo',g.r||[]]]){$(b).style.opacity=l.length?1:.4;$(b).setAttribute('aria-disabled',!l.length)}
   {let a=0,b=0;v.forEach((d,c)=>{if(!p.given[c]){b++;if(d)a++}});$('bar').firstChild.style.width=(b?a*100/b:0).toFixed(1)+'%'}
   const n=Array(N+1).fill(0);v.forEach(d=>n[d]++);
   for(const k of $('pad').querySelectorAll('.d')){const d=+k.dataset.d;k.classList.toggle('done',n[d]>=N&&!dup.size);k.classList.toggle('has',noting&&sel>=0&&!v[sel]&&!!(g.n[sel]&E.bit(d)));k.setAttribute('aria-label',(noting?'Note ':'')+d)}
@@ -2565,21 +2607,24 @@ function layout(){
   R.style.fontSize='';let rs=parseFloat(getComputedStyle(R).fontSize)||17;rs=Math.min(30,Math.max(16,rs)*S.set.size);R.style.fontSize=rs+'px';
   $('home').classList.toggle('wide',(Math.min(window.innerWidth,560)-73)/4<rs*4.05*z0());
   setCover();if(!g)return;
-  const W=window.innerWidth,Hh=window.innerHeight-(parseFloat(getComputedStyle($('play')).paddingBottom)||0),N=p.N,side=W>Hh&&Hh<620,css=$('play').style,px=(k,v)=>css.setProperty(k,typeof v==='number'?Math.round(v*100)/100+'px':v);
-  document.body.classList.toggle('sideways',side);
+  const W=window.innerWidth,Hh=window.innerHeight-(parseFloat(getComputedStyle($('play')).paddingBottom)||0),N=p.N,side=W>Hh&&(Hh<620||W>Hh*1.2),big=Math.min(W,window.innerHeight)>560,tall=big&&!side,css=$('play').style,px=(k,v)=>css.setProperty(k,typeof v==='number'?Math.round(v*100)/100+'px':v);
+  document.body.classList.toggle('sideways',side);document.body.classList.toggle('tablet',tall);document.body.classList.toggle('tabside',big&&side); // big: a tablet or a wide window. Phones get none of what follows for it
   // some phones enlarge every letter: find out by how much, so that the numbers still fit their squares
   const pr=$('probe').offsetHeight/100,z=pr>.5&&pr<4?pr:1;css.setProperty('--z',z);
   const head=Math.max(50,$('head').offsetHeight||50),tiny=N===3,free=Hh-head-6;
-  let b,rows,kh;const w=side?Math.min(420,W-(free-6)-24):Math.min(W,560),keys=tiny?N:N+1,room=tiny?lessonRoom(side?w:W,side?free-8:free-128,side?56:66):null;
-  const th=tiny?room.ans||Math.min(side?170:210,rs*9.6):Math.min(76,Math.max(50,rs*2.6));
-  if(side){b=Math.min(free-6,W*.6);rows=keys>7?2:1;kh=Math.min(68,Math.max(38,(free-8-th-8*rows-10)/rows))}
-  else{b=Math.min(W-10,tiny?Math.min(330,W*.8):560);rows=keys>7?2:1;kh=(free-b-8-th-8*rows-12)/rows;
-    if(kh<44&&rows===2&&(w-16-keys*4)/keys>30){rows=1;kh=free-b-8-th-8-12}
-    if(kh<46){b-=(46-kh)*rows;kh=46}if(tiny)b=Math.min(b,free-8-room.next);kh=Math.min(rows===1?88:78,kh)}
+  let b,rows,kh,top=0,w=side?Math.min(420,W-Math.min(free-6,W*.6,big?760:1e4)-24):Math.min(W,tall?760:560);const keys=tiny?N:N+1,room=tiny?lessonRoom(side?w:tall?Math.min(W,560):W,side?free-8:free-128,side?56:66):null;
+  let th=tiny?room.ans||Math.min(side?170:210,rs*9.6):Math.min(76,Math.max(50,rs*2.6));
+  if(side){b=Math.min(free-6,W*.6,big?760:1e4);rows=keys>7?2:1;kh=Math.min(big?84:68,Math.max(38,(free-8-th-8*rows-10)/rows))}
+  else{const least=tall?62:46,most=tall?92:78;b=Math.min(W-10,tiny?Math.min(tall?420:330,W*.8):tall?Math.min(760,free-215*Math.max(1,rs/17)):560);rows=keys>7?2:1;kh=(free-b-8-th-8*rows-12)/rows;
+    if(kh<(tall?least:44)&&rows===2&&(w-16-keys*4)/keys>30){rows=1;kh=free-b-8-th-8-12}
+    if(kh<least){b-=(least-kh)*rows;kh=least}if(tiny)b=Math.min(b,free-8-room.next);kh=Math.min(rows===1?Math.max(88,most):most,kh);
+    if(!tiny){const spare=free-b-8-th-8*rows-12-kh*rows;if(spare>0)th=Math.max(th,Math.min(tall?80:64,th+spare*.4))}}
+  if(tall){w=tiny?Math.min(W,560):Math.min(W,Math.max(420,b+10));const keysH=8+th+(8+kh)*rows+12;top=Math.max(0,(free-b-keysH)*.4);px('--top',top);px('--pw',Math.min(W,Math.max(420,b+10)));px('--ph',Math.min(free-b-top-8,Math.max(keysH,330)))}
+  // on a tall phone the four buttons over the keys get some of the room too
   b=Math.max(tiny?120:180,b);const c=Math.floor(b/N*(window.devicePixelRatio>1?2:1))/(window.devicePixelRatio>1?2:1);
-  const per=Math.ceil(keys/rows),gap=rows===1&&keys>8?4:8;px('--c',c);px('--th',th);px('--kh',kh);px('--kw',Math.floor((w-16-gap*(per-1))/per*10)/10);$('pad').style.gap=(gap<8?'8px 4px':'8px');
-  $('tools').style.maxWidth=$('pad').style.maxWidth=w+'px';
-  px('--ks',Math.min(kh*.62,38)/z);noteSizes(css,p,c,z);$('ctl').classList.toggle('roomy',(side?free:free-b)>290);
+  const per=Math.ceil(keys/rows),gap=rows===1&&keys>8?4:8;px('--c',c);px('--th',th);px('--kh',kh);px('--kw',Math.floor((w-16-gap*(per-1))/per*10)/10-.1);$('pad').style.gap=(gap<8?'8px 4px':'8px');
+  px('--tl',Math.min(rs*.88,((w-40)/4-10)/2.75/z,(th-32)/1.15/z));$('tools').style.maxWidth=$('pad').style.maxWidth=w+'px';
+  px('--ks',Math.min(kh*.62,big?46:38)/z);noteSizes(css,p,c,z);$('ctl').classList.toggle('roomy',(side?free:free-b-top)>290);
 }
 const z0=()=>{const x=$('probe').offsetHeight/100;return x>.5&&x<4?x:1};
 // how tall the lesson's words get: the longest one above the keys, with its reply to a wrong number, and the longest one with a Next button.
@@ -2622,13 +2667,13 @@ let onSheet=null;
 function sheet(html,acts){const v=$('veil');v.innerHTML=`<div class="sheet${v.hidden?' in':''}" role="dialog" aria-modal="true">${html}</div>`;v.hidden=false;onSheet=acts||{};const b=v.querySelector('button');if(b)try{b.focus({preventScroll:true})}catch(e){}}
 function shut(){$('veil').hidden=true;$('veil').innerHTML='';onSheet=null}
 const row=(a,t,s)=>`<button class="row" data-a="${a}"><span>${t}${s?`<small>${s}</small>`:''}</span></button>`;
-function menu(){if(learn)return endLearn();sheet(`<h2>${esc($('title').textContent)}</h2>`+(won?'':row('check','Check my numbers','Tells you if anything is wrong so far')+row('fill','Fill in all the notes','Every number that could still go in each square')+(g.n.some(x=>x)?row('clear','Clear all the notes'):'')+row('again','Start this puzzle over','Undo brings everything back'))+row('new','New puzzle')+row('how','How to play')+row('set','Settings')+'<button class="big" data-a="shut">Keep playing</button>',{
+function menu(){if(learn)return endLearn();sheet(`<h2>${esc($('title').textContent)}</h2>`+(won?'':row('check','Check my numbers','Tells you if anything is wrong so far')+row('fill','Fill in all the notes','Every number that could still go in each square')+(g.n.some(x=>x)?row('clear','Clear all the notes'):'')+row('again','Start this puzzle over','Undo brings everything back'))+(isDay(id)?'':row('new','New puzzle'))+row('how','How to play')+row('set','Settings')+'<button class="big" data-a="shut">Keep playing</button>',{
   check(){shut();const w=wrongNow();if(!w.length){tell(g.v.some((d,c)=>d&&!p.given[c])?'Everything you’ve filled in is right so far.':'There’s nothing to check yet.',[['OK',panel]]);return}flags=new Set(w);sel=-1;draw();tell(w.length===1?'One number needs another look. It’s marked in red.':`${w.length} numbers need another look. They’re marked in red.`,[['OK',panel]])},
   fill(){shut();const s=E.start(p,g.v);change([...g.v.keys()].filter(c=>!g.v[c]).map(c=>{let m=s.cand[c];if(p.kind==='c'){const G=p.cages[p.cageOf[c]],all={};for(const q of G.cells)all[q]=g.v[q]?E.bit(g.v[q]):s.cand[q];const w=E.ways(p,G,all),i=G.cells.indexOf(c);if(w.length)m=w.reduce((a,x)=>a|E.bit(x[i]),0)}return[c,0,m]}));save();draw()},
   clear(){shut();change([...g.v.keys()].filter(c=>g.n[c]).map(c=>[c,0,0]));save();draw()},
   again(){shut();change([...g.v.keys()].filter(c=>!p.given[c]).map(c=>[c,0,0]));flags.clear();sel=-1;save();draw()},
   new(){if(won||!g.u.length){shut();$('board').classList.remove('won');open(id,true)}else sheet('<h2>Leave this puzzle?</h2><p>A new one takes its place, and you can’t come back to this one.</p><button class="plain" data-a="yes">Start a new one</button><button class="big" data-a="shut">Keep playing</button>',{yes(){shut();open(id,true)}})},
-  how(){howTo(id[0])},set:settings})}
+  how(){howTo(p.kind)},set:settings})}
 function settings(){const s=S.set,sw=(k,t,d)=>`<button class="row" role="switch" aria-checked="${!!s[k]}" data-a="${k}"><span>${t}<small>${d}</small></span><span class="sw"></span></button>`,pick=(k,o)=>`<div class="pick" role="radiogroup">${o.map(([v,t])=>`<button role="radio" aria-checked="${s[k]===v}" data-a="${k}" data-v="${v}">${t}</button>`).join('')}</div>`;
   sheet('<h2>Settings</h2><h3>Size of the words</h3>'+pick('size',[[1,'Normal'],[1.18,'Large'],[1.36,'Largest']])+'<h3>Colors</h3>'+pick('look',[['auto','Like my phone'],['light','Light'],['dark','Dark']])+'<h3>Sound</h3>'+sw('sound','Soft sounds','A quiet tap for each number, and a chime when you win')+sw('music','Music','Slow piano, very quiet')+'<h3>While you play</h3>'+sw('mark','Mark wrong numbers right away','A number that isn’t right turns red')+sw('tidy','Tidy my notes','Placing a number takes it out of the notes it touches')+sw('same','Highlight as I go','Shows the row, the column and matching numbers')+'<button class="big" data-a="shut">Done</button><p class="by">Nine Panes, made by Garden Hat Games.<br>No ads, no timer, and nothing you do here leaves your phone.</p>',{
     any(a,b){if(a==='look')s.look=b.dataset.v;else if(a==='size')s.size=+b.dataset.v;else s[a]=!s[a];save();Sound.set(s);if(a==='sound'&&s.sound)Sound.play('place',5);if(a==='music')Sound.touch();dress();const y=$('veil').firstChild.scrollTop;settings();$('veil').firstChild.scrollTop=y;const f=[...$('veil').querySelectorAll('button')].find(x=>x.dataset.a===a&&x.dataset.v===b.dataset.v);if(f)try{f.focus({preventScroll:true})}catch(e){}}})}
@@ -2681,10 +2726,16 @@ let dozing=0;
 function wake(){const c=document.querySelector('#home #cat'),e=$('eyes');if(!e||e.style.display==='none')return;e.style.display='none';const x=document.createElementNS('http://www.w3.org/2000/svg','g');x.innerHTML=AWAKE;c.appendChild(x);clearTimeout(dozing);dozing=setTimeout(()=>{x.remove();e.style.display=''},2600)}
 
 // ---- the first screen
+let drawnDay='';const TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500L10 17.500L19.500 7"/></svg>';
+// a new day while the list is in view, or when the phone is taken out again
+const newDay=()=>{if(!$('home').hidden&&drawnDay!==today()){tidyDays();drawHome()}};setInterval(newDay,20000);
 function drawHome(){
   const go=$('go'),l=S.games[S.last]?S.last:null;go.hidden=!l;
-  if(l){const G=S.games[l],left=G.v.filter(d=>!d).length;const all=E.parse(G.p).given.filter(d=>!d).length;go.innerHTML=`Keep going<small>${KIND[l[0]]}, ${LEVELS[l[1]].toLowerCase()}: ${left} ${left===1?'square':'squares'} left</small><i><b style="width:${Math.round((all-left)*100/all)}%"></b></i>`}
+  if(l){const G=S.games[l],left=G.v.filter(d=>!d).length;const all=E.parse(G.p).given.filter(d=>!d).length;go.innerHTML=`Keep going<small>${nameOf(l)}: ${left} ${left===1?'square':'squares'} left</small><i><b style="width:${Math.round((all-left)*100/all)}%"></b></i>`}
   for(const k of ['s','c'])$('lev-'+k).innerHTML=[1,2,3,4].map(n=>{const i=k+n,on=S.games[i]&&S.games[i].u.length,m=S.count[i]|0;return `<button class="lev${on?' on':''}" data-id="${i}"><b>${LEVELS[n]}</b>${on||m||k==='c'?`<span>${on?'Started':m?m+' solved':ABOUT[k][n]}</span>`:`<span class="pips">${[1,2,3,4].map(x=>`<i class="${x<=n?'f':''}"></i>`).join('')}</span>`}</button>`}).join('');
+  const t=drawnDay=today(),D=dayPlan(t),T=S.games[t],on=T&&T.u.length,done=S.done[t],kind=KIND[D.l[0]]+', '+LEVELS[D.l[1]].toLowerCase(),rest=otherDays();
+  $('day').innerHTML=`<span class="leaf" aria-hidden="true"><i>${D.mon}</i><b>${D.d}</b></span><span class="dt"><b>Daily puzzle</b><small>${D.day}, ${D.date}</small><span class="ds">${on?'<em class="on">Started</em>':done?`<em class="ok">${TICK}Solved</em>`:''}<span>${kind}</span></span></span>`;
+  $('other').hidden=!rest.length;if(rest.length){const q=dayPlan(rest[0]);$('other').textContent=rest.length===1?`Go back to ${q.day}, ${q.date}`:`Unfinished from other days: ${rest.length}`}
   $('tiny').hidden=!!(S.read.tiny||[1,2,3,4].some(n=>S.count['c'+n]));
   $('nosave').hidden=keeps;
 }
@@ -2702,7 +2753,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.id)return open(t.dataset.id);
   if(busy&&t.closest('.ctl'))return;
   if(t.dataset.d)return put(+t.dataset.d);
-  const f={start(){Sound.play('line');begin()},resume(){open(S.last)},wipe,undo,notes(){noting=!noting;draw()},hint:askHint,back:home,menu(){if(hint)endHint();menu()},go(){open(S.last)},how(){howTo('both')},set:settings,tiny(){startLearn(null)},next(){learnStep(learn.i+1)}}[t.id];if(f)f();
+  const f={start(){Sound.play('line');begin()},resume(){open(S.last)},wipe,undo,redo,day(){const t=today(),G=S.games[t];if(S.done[t]&&!(G&&G.u.length))dayDone();else open(t)},other:pickDay,notes(){noting=!noting;draw()},hint:askHint,back:home,menu(){if(hint)endHint();menu()},go(){open(S.last)},how(){howTo('both')},set:settings,tiny(){startLearn(null)},next(){learnStep(learn.i+1)}}[t.id];if(f)f();
 });
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){if(onSheet)shut();else if(hint)endHint();return}
@@ -2710,10 +2761,10 @@ document.addEventListener('keydown',e=>{
   const mv={ArrowLeft:-1,ArrowRight:1,ArrowUp:-p.N,ArrowDown:p.N}[e.key];
   if(busy||won)return;if(learn){if(/^[1-9]$/.test(e.key)&&+e.key<=3)put(+e.key);else if(e.key==='Enter'&&$('next'))learnStep(learn.i+1);return}
   if(mv){e.preventDefault();const N=p.N;if(sel<0)sel=0;else{const r=Math.floor(sel/N),c=sel%N,R=(r+(mv===N)-(mv===-N)+N)%N,C=(c+(mv===1)-(mv===-1)+N)%N;sel=R*N+C}look=0;draw();try{cells[sel].focus({preventScroll:true})}catch(x){}return}
-  if(/^[1-9]$/.test(e.key)&&+e.key<=p.N)put(+e.key);else if(e.key==='Backspace'||e.key==='Delete'||e.key==='0')wipe();else if(e.key==='n'||e.key==='N'){noting=!noting;draw()}else if(e.key==='z'||e.key==='u')undo();
+  if(/^[1-9]$/.test(e.key)&&+e.key<=p.N)put(+e.key);else if(e.key==='Backspace'||e.key==='Delete'||e.key==='0')wipe();else if(e.key==='n'||e.key==='N'){noting=!noting;draw()}else if(e.key==='z'||e.key==='u')undo();else if(e.key==='Z'||e.key==='y'||e.key==='r')redo();
 });
 let wait=0;const again=()=>{clearTimeout(wait);wait=setTimeout(layout,60)};window.addEventListener('resize',again);window.addEventListener('orientationchange',again);window.addEventListener('pagehide',()=>{save();Sound.away()});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){save();Sound.away()}else sky()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){save();Sound.away()}else{sky();newDay()}});
 // for an app shell: a Back press. true if there was something here to go back from
 window.puzzleBack=()=>{if(onSheet)shut();else if(hint)endHint();else if(!$('play').hidden)home();else return false;return true};
 load();save();try{const h=window.claude&&window.claude.hot;if(h&&h.snapshot)h.snapshot(()=>S)}catch(e){}
