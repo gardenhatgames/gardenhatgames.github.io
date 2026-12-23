@@ -49,6 +49,16 @@ a:focus-visible{outline:4px solid #ffcf3a;outline-offset:3px;border-radius:27px}
 .free{padding:36px 4px 30px;text-align:center;text-wrap:balance}
 footer{display:flex;flex-wrap:wrap;justify-content:center;gap:0 24px;padding:14px 20px 34px;border-top:2px solid #dbe7c8;font-size:16px;color:#3b5440}
 footer span,footer a{padding:10px 0}
+footer.three>span{flex:1 0 100%;text-align:center;padding-bottom:0}
+#open{padding:10px 0;border:0;background:none;color:#236b2c;font:600 16px/1.5 Fredoka,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#open:focus-visible,#ask :focus-visible{outline:4px solid #ffcf3a;outline-offset:3px}
+#ask{flex:1 0 100%;padding-top:10px;text-align:center;font-weight:600;font-size:18px;color:#1d3320}
+#ask label{display:block}
+#ask span{padding:0}
+#ask input{width:90px;height:50px;margin:10px 10px 0 0;padding:0 14px;border:2px solid #9db58c;border-radius:14px;background:#fff;color:#1d3320;font:600 20px Fredoka,system-ui,sans-serif;vertical-align:top}
+#ask button,#there a{display:inline-block;margin-top:10px;padding:0 26px;border:0;border-radius:25px;background:#ffcf3a;color:#1d3320;font:600 18px/50px Fredoka,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+#there{flex:1 0 100%;text-align:center}
+[hidden]{display:none!important}
 footer a{color:#236b2c;font-weight:600;text-underline-offset:3px}
 @media (min-width:760px){
 .hill{height:252px}
@@ -60,6 +70,7 @@ main{padding:0 28px}
 .games.two{grid-template-columns:1fr 1fr;gap:30px}
 .games.one{max-width:640px;margin:0 auto}
 .words{padding:22px 26px 28px}
+footer.three>span{flex:none;padding-bottom:10px}
 }
 </style>
 </head>
@@ -91,6 +102,13 @@ main{padding:0 28px}
 </div>
 <p class="free">Both games are free to play here. There are no ads and nothing to sign up for.</p>
 </main>
-<footer><span>© 2026 Garden Hat Games</span><a href="privacy/">Privacy policy</a></footer>
+<footer class="three"><span>© 2026 Garden Hat Games</span><a href="privacy/">Privacy policy</a><button id="open" type="button">Support our games</button><form id="ask" hidden><label for="sum">For grown-ups only: what is <span id="q"></span>?</label><input id="sum" inputmode="numeric" autocomplete="off" maxlength="3"><button type="submit">OK</button></form><p id="there" hidden><a rel="noopener noreferrer" href="https://ko-fi.com/gardenhatgames">Go to Ko-fi</a></p></footer>
+<script>
+// the only way out of this website waits behind a question for grown-ups
+var $=function(i){return document.getElementById(i)},w='zero one two three four five six seven eight nine'.split(' '),a,b;
+function ask(){a=6+Math.floor(Math.random()*4);b=3+Math.floor(Math.random()*7);$('q').textContent=w[a]+' times '+w[b];$('sum').value=''}
+$('open').onclick=function(){ask();$('open').hidden=true;$('ask').hidden=false;$('sum').focus()};
+$('ask').onsubmit=function(e){e.preventDefault();if(+$('sum').value===a*b){$('ask').hidden=true;$('there').hidden=false;$('there').firstChild.focus()}else ask()};
+</script>
 </body>
 </html>
