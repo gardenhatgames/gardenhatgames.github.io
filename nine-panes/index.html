@@ -154,9 +154,11 @@ h1,h2,p{margin:0}
 #steam{animation:drift 4.6s ease-in-out infinite}
 #nap{animation:breathe 4.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
 /* learning cages on a tiny puzzle */
-.coach{width:100%;height:var(--th);padding:8px 16px 0;display:flex;flex-direction:column;justify-content:center;text-align:center;font-size:1.16rem;line-height:1.32;overflow-y:auto}
+.coach{width:100%;height:var(--th);padding:8px 16px 0;display:flex;flex-direction:column;text-align:center;font-size:var(--cf,1.16rem);line-height:1.32;overflow-y:auto}.coach>*{flex:none}
+/* in the middle, but never pushed out at the top: a step with a Next button has the keys' room too */
+.coach>:first-child{margin-top:auto}.coach>:last-child{margin-bottom:auto}.reading .coach{flex:1 1 auto;height:auto;min-height:0}.reading .pad{display:none}.coach.gauge{position:absolute;left:0;top:0;height:auto;visibility:hidden}
 .coach em{display:block;font-style:normal;font-weight:700;color:var(--bad)}
-.coach .big{align-self:center;min-width:52%;margin-top:10px;flex:none}
+.coach .big{align-self:center;min-width:52%;margin-top:10px;flex:none;position:sticky;bottom:0}/* on a very short screen with very large words the words scroll and the button stays */
 .learning .tools,.learning #wipe{display:none}
 /* a phone on its side */
 .sideways #play{flex-flow:row wrap;align-content:flex-start;justify-content:center}.sideways .head{width:100%}.sideways .stage{padding:6px 0 0 8px}.sideways .ctl{flex:1 1 0;max-width:420px}
@@ -2512,19 +2514,28 @@ function layout(){
   document.body.classList.toggle('sideways',side);
   // some phones enlarge every letter: find out by how much, so that the numbers still fit their squares
   const pr=$('probe').offsetHeight/100,z=pr>.5&&pr<4?pr:1;css.setProperty('--z',z);
-  const head=Math.max(50,$('head').offsetHeight||50),tiny=N===3,th=tiny?Math.min(side0(W,Hh)?170:210,rs*9.6):Math.min(76,Math.max(50,rs*2.6)),free=Hh-head-6;
-  let b,rows,kh;const w=side?Math.min(420,W-(free-6)-24):Math.min(W,560),keys=tiny?N:N+1;
+  const head=Math.max(50,$('head').offsetHeight||50),tiny=N===3,free=Hh-head-6;
+  let b,rows,kh;const w=side?Math.min(420,W-(free-6)-24):Math.min(W,560),keys=tiny?N:N+1,room=tiny?lessonRoom(side?w:W,side?free-8:free-128,side?56:66):null;
+  const th=tiny?room.ans||Math.min(side?170:210,rs*9.6):Math.min(76,Math.max(50,rs*2.6));
   if(side){b=Math.min(free-6,W*.6);rows=keys>7?2:1;kh=Math.min(68,Math.max(38,(free-8-th-8*rows-10)/rows))}
   else{b=Math.min(W-10,tiny?Math.min(330,W*.8):560);rows=keys>7?2:1;kh=(free-b-8-th-8*rows-12)/rows;
     if(kh<44&&rows===2&&(w-16-keys*4)/keys>30){rows=1;kh=free-b-8-th-8-12}
-    if(kh<46){b-=(46-kh)*rows;kh=46}kh=Math.min(rows===1?88:78,kh)}
+    if(kh<46){b-=(46-kh)*rows;kh=46}if(tiny)b=Math.min(b,free-8-room.next);kh=Math.min(rows===1?88:78,kh)}
   b=Math.max(tiny?120:180,b);const c=Math.floor(b/N*(window.devicePixelRatio>1?2:1))/(window.devicePixelRatio>1?2:1);
   const per=Math.ceil(keys/rows),gap=rows===1&&keys>8?4:8;px('--c',c);px('--th',th);px('--kh',kh);px('--kw',Math.floor((w-16-gap*(per-1))/per*10)/10);$('pad').style.gap=(gap<8?'8px 4px':'8px');
   $('tools').style.maxWidth=$('pad').style.maxWidth=w+'px';
   px('--ks',Math.min(kh*.62,38)/z);noteSizes(css,p,c,z);$('ctl').classList.toggle('roomy',(side?free:free-b)>290);
 }
 const z0=()=>{const x=$('probe').offsetHeight/100;return x>.5&&x<4?x:1};
-const side0=(W,H)=>W>H&&H<620;
+// how tall the lesson's words get: the longest one above the keys, with its reply to a wrong number, and the longest one with a Next button.
+// The board makes room for both, so nothing is cut off and the board stays the same size from step to step. If that isn't enough, the words get smaller.
+function lessonRoom(w,room,keys){
+  const m=document.createElement('div');m.className='coach gauge';m.setAttribute('aria-hidden','true');m.style.width=w+'px';$('play').append(m);let ans=0,next=0;
+  for(const f of [1.16,1.08,1,.92,.85]){$('play').style.setProperty('--cf',f+'rem');ans=next=0;
+    for(const s of LESSON){const b=s.at===undefined;m.innerHTML=coachHTML(s,s.no);const h=Math.ceil(m.offsetHeight);if(b)next=Math.max(next,h);else ans=Math.max(ans,h)}
+    if(ans+keys<=room&&next<=room)break}
+  m.remove();return{ans,next}}
+const coachHTML=(s,extra)=>(extra?`<em>${esc(extra)}</em>`:'')+`<span>${esc(s.text+(s.more?' '+s.more:''))}</span>`+(s.at===undefined?'<button class="big">Next</button>':'');
 function noteSizes(css,p,c,z){const nine=p.N===9,f=nine?c*.345:Math.min(c*.3,24),lab=Math.max(12,Math.min(20,c*.27));
   css.setProperty('--gs',lab/z+'px');css.setProperty('--ns',f/z+'px');css.setProperty('--nh',(nine?c*.306:f*1.05)+'px');css.setProperty('--nw',nine?'33.33%':'25%');css.setProperty('--ny',(lab*1.05+c*.03)+'px')}
 
@@ -2595,14 +2606,14 @@ function startLearn(to){
   sel=-1;look=0;noting=false;flags=new Set();hint=null;won=false;$('home').hidden=true;$('play').hidden=false;$('title').textContent='A tiny one to start';$('menu').textContent='Skip';$('play').classList.add('learning');$('coach').hidden=false;panel();build();learnStep(0)}
 function learnStep(i,extra){
   const s=LESSON[i],b=s.at===undefined;learn.i=i;learn.page={area:s.area||[],side:s.side||[],focus:s.focus||[],good:s.good||{},cross:{},placed:[]};
-  $('coach').innerHTML=(extra?`<em>${esc(extra)}</em>`:'')+`<span>${esc(s.text+(s.more?' '+s.more:''))}</span>`+(b?'<button class="big" id="next">Next</button>':'');
-  $('live').textContent=(extra?extra+' ':'')+s.text;$('pad').style.visibility=b?'hidden':'';layout();draw()}
+  $('coach').innerHTML=coachHTML(s,extra);const q=$('coach').querySelector('.big');if(q)q.id='next';
+  $('live').textContent=(extra?extra+' ':'')+s.text;$('play').classList.toggle('reading',b);layout();draw()}
 function learnPut(d){const s=LESSON[learn.i];if(s.at===undefined)return;
   if(d!==p.answer[s.at]){Sound.play('away');learnStep(learn.i,s.no);return}
   g.v[s.at]=d;fresh=s.at;Sound.play('place',d);if(learn.i<LESSON.length-1){learnStep(learn.i+1);light(s.at);return}
   learn.page=null;won=true;draw();sunset(s.at);$('coach').hidden=true;$('play').classList.remove('learning');$('menu').textContent='Menu';const to=after;learn=null;layout();
   tell('',[['Home',home],[to?'On to my puzzle':'Play an easy one',()=>{$('board').classList.remove('won');open(to||'c1')}]],'That’s all there is to it!','You’ve just solved your first cages.');$('panel').classList.add('win')}
-function tidyLearn(){$('play').classList.remove('learning');$('coach').hidden=true;$('menu').textContent='Menu';$('pad').style.visibility=''}
+function tidyLearn(){$('play').classList.remove('learning','reading');$('coach').hidden=true;$('menu').textContent='Menu'}
 function endLearn(){const to=after;learn=null;if(to)open(to);else home()}
 
 // ---- the window follows the clock: morning, day, evening, night
