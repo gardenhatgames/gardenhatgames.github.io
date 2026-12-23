@@ -932,11 +932,10 @@ window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?
 
 </script>
 <script>
-/* only in the website's copy: tells the page around the garden when the title is left, and when it is back */
+/* only in the website's copy: tells the page around the garden when the title is left, and when it is back. It looks at the title itself, so a tap, a key and Start over all count */
 if(window.parent!==window){
-  const say=w=>parent.postMessage({site:w},location.origin==='null'?'*':location.origin),go=playNow,back=showTitle;
-  playNow=function(){go();say('playing')};
-  showTitle=function(){back();say('title')};
+  let was=true;
+  setInterval(()=>{if(T.on!==was){was=T.on;parent.postMessage({site:was?'title':'playing'},location.origin==='null'?'*':location.origin)}},50);
 }
 </script>
 </body>
