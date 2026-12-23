@@ -54,10 +54,16 @@
 </section>
 <section class="give" id="donations">
 <h2>Donations</h2>
-<p>Silly Garden Math is free for every child. If you’d like to help us make more games, you can give any amount. Nothing in the garden depends on it.</p><p>Garden Hat Games is a small game maker and not a charity, so a gift isn’t tax-deductible.</p><p>Donations will go through Ko-fi, a website for supporting small makers. It isn’t open yet.</p><span class="btn off">Ko-fi opens soon</span>
+<p>Silly Garden Math is free for every child. If you’d like to help us make more games, you can give any amount. Nothing in the garden depends on it.</p><p>Garden Hat Games is a small game maker and not a charity, so a gift isn’t tax-deductible.</p><div id="give"><button class="btn" id="open" type="button">Donate</button><form class="ask" id="ask" hidden><label for="sum">For grown-ups only: what is <span id="q"></span>?</label><input id="sum" inputmode="numeric" autocomplete="off" maxlength="3"><button class="btn" type="submit">OK</button></form><p id="there" hidden><a class="btn" rel="noopener noreferrer" href="https://ko-fi.com/gardenhatgames">Go to Ko-fi</a></p></div>
 </section>
 </main>
 <footer><div class="wrap"><img src="../pictures/garden-hat-games.png" width="52" height="52" alt=""><span class="who">© 2026 Garden Hat Games</span><a href="../privacy/">Privacy policy</a></div></footer>
-
+<script>
+// the only way out of this website waits behind a question for grown-ups
+var $=function(i){return document.getElementById(i)},w='zero one two three four five six seven eight nine'.split(' '),a,b;
+function ask(){a=6+Math.floor(Math.random()*4);b=3+Math.floor(Math.random()*7);$('q').textContent=w[a]+' times '+w[b];$('sum').value=''}
+$('open').onclick=function(){ask();$('open').hidden=true;$('ask').hidden=false;$('sum').focus()};
+$('ask').onsubmit=function(e){e.preventDefault();if(+$('sum').value===a*b){$('ask').hidden=true;$('there').hidden=false;$('there').firstChild.focus()}else ask()};
+</script>
 </body>
 </html>
