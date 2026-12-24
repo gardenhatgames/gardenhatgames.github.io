@@ -1,14 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Lettering: Fredoka, Copyright 2016 The Fredoka Project Authors, SIL Open Font License 1.1, see fonts/OFL.txt -->
-<script>/* the app may ask for no music while the phone plays something else; the garden keeps the answer */
-window.gardenHush=on=>{try{const p=window.parent;if(on===false&&p.GardenMusic)p.GardenMusic.hush(false);return!!p.GardenHush}catch(e){return false}}</script>
-
-<meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
-<script>
-/* for browsers that were never updated: what the garden draws with, where it is missing. A newer browser is left as it is. The same as ../app-words/src/old.js */
+<script>/* for browsers that were never updated: what the garden draws with, where it is missing. A newer browser is left as it is. The same as ../app-words/src/old.js */
 (() => {
   const put = (o, k, f) => { if (o && !o[k]) Object.defineProperty(o, k, { value: f, writable: true, configurable: true }) };
   const round = function (x, y, w, h, r = 0) {
@@ -33,8 +26,19 @@ window.gardenHush=on=>{try{const p=window.parent;if(on===false&&p.GardenMusic)p.
   put(String.prototype, 'matchAll', function* (r) { const q = new RegExp(r, r.flags); let m; while ((m = q.exec(this))) { if (m[0] === '') q.lastIndex++; yield m } });
   put(Element.prototype, 'replaceChildren', function (...n) { while (this.lastChild) this.removeChild(this.lastChild); this.append(...n) });
   put(window, 'queueMicrotask', f => { Promise.resolve().then(f) });
-})();
-</script>
+})();</script>
+<!-- Lettering: Fredoka, Copyright 2016 The Fredoka Project Authors, SIL Open Font License 1.1, see fonts/OFL.txt -->
+<script>/* the app may ask for no music while the phone plays something else; the garden keeps the answer */
+window.gardenHush=on=>{try{const p=window.parent;if(on===false&&p.GardenMusic)p.GardenMusic.hush(false);return!!p.GardenHush}catch(e){return false}}</script>
+<script>/* reading aloud: the garden and all its games share one switch, and it starts off */
+(()=>{const K='garden-words:beat-bugs',G='garden-words:garden',get=k=>{try{const s=JSON.parse(localStorage.getItem(k)||'null');return s&&typeof s==='object'&&!Array.isArray(s)?s:null}catch(e){return null}};
+let up=null;try{if(window.parent!==window&&window.parent.GardenTalk)up=v=>window.parent.GardenTalk(v)}catch(e){}
+const g=get(G);let on=up?up():g?!!g.talk:!!(get(K)||{}).talk;window.gardenTalkOn=on;
+const put=Storage.prototype.setItem,mine=get(K);if(mine&&!!mine.talk!==on)try{put.call(localStorage,K,JSON.stringify({...mine,talk:on}))}catch(e){}
+Storage.prototype.setItem=function(k,v){if(k===K)try{const t=JSON.parse(v).talk;if(typeof t==='boolean'&&t!==on){on=t;if(up)up(t);else{const s=get(G);if(s)put.call(this,G,JSON.stringify({...s,talk:t}))}}}catch(e){}return put.call(this,k,v)}})()</script>
+
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Beat bugs: Silly Garden Words</title>
 <meta name="robots" content="noindex">
@@ -1279,7 +1283,10 @@ function makeBeatBugs(env,LVL=0){
 // =====================================================================
 const KEY='garden-words:beat-bugs';         // saved in this browser only
 const FIELD=i=>'done'+(i?i+1:'');               // done, done2, done3: how often each level was finished
-let P={v:1,music:true,sound:true,talk:true,done:0};LEVELS.forEach((l,i)=>P[FIELD(i)]=0);  // talk is on from the start: in a word game a child should hear the words
+const voiceAsk={tap:'',all:0,now:()=>!!voiceAsk.tap||voiceAsk.all>performance.now()||!!window.event&&/^(pointer|mouse|touch|click|key)/.test(window.event.type)};
+{const tap=GardenVoice.tap,speak=GardenVoice.speak;GardenVoice.tap=(id,fn)=>{voiceAsk.tap=id;voiceAsk.all=id==='tell'?performance.now()+40000:0;try{return tap(id,fn)}finally{voiceAsk.tap=''}};
+GardenVoice.speak=(t,...a)=>{if(P.talk||voiceAsk.now())return speak(t,...a)}}
+let P={v:1,music:true,sound:true,talk:window.gardenTalkOn,done:0};LEVELS.forEach((l,i)=>P[FIELD(i)]=0);  // talk is on from the start: in a word game a child should hear the words
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')for(const k in P)if(typeof s[k]===typeof P[k])P[k]=s[k]}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
 let fade=0,veil=null,screen='home',game=null,homeT=0,dpr=1,kbd=false;

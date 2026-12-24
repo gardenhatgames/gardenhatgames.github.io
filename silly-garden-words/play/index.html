@@ -1,10 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
-<script>
-/* for browsers that were never updated: what the garden draws with, where it is missing. A newer browser is left as it is. The same as ../app-words/src/old.js */
+<script>/* for browsers that were never updated: what the garden draws with, where it is missing. A newer browser is left as it is. The same as ../app-words/src/old.js */
 (() => {
   const put = (o, k, f) => { if (o && !o[k]) Object.defineProperty(o, k, { value: f, writable: true, configurable: true }) };
   const round = function (x, y, w, h, r = 0) {
@@ -29,8 +26,10 @@
   put(String.prototype, 'matchAll', function* (r) { const q = new RegExp(r, r.flags); let m; while ((m = q.exec(this))) { if (m[0] === '') q.lastIndex++; yield m } });
   put(Element.prototype, 'replaceChildren', function (...n) { while (this.lastChild) this.removeChild(this.lastChild); this.append(...n) });
   put(window, 'queueMicrotask', f => { Promise.resolve().then(f) });
-})();
-</script>
+})();</script>
+
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Silly Garden Words</title>
 <meta name="robots" content="noindex">
@@ -496,7 +495,7 @@ function drawLand(x0,y0,x1,y1,k){
 
 // ===== which levels are done: the one shared piece that knows (hats, colors and the filling garden will read it too) =====
 const KEY='garden-words:garden';                       // the garden's own things, saved in this browser only
-let P={v:1,music:true,sound:true,talk:true,last:null,color:'green',hat:null,done:{}};   // last: the spot the caterpillar is at. done: a copy of what was seen in the games
+let P={v:1,music:true,sound:true,talk:false,last:null,color:'green',hat:null,done:{}};   // talk starts off (we, Dec 24): the speech bubble turns it on, here or in any game. last: the spot the caterpillar is at. done: a copy of what was seen in the games
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object'&&!Array.isArray(s))P={...P,...s};if(!P.done||typeof P.done!=='object')P.done={}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
 // a game that changed its name: what was saved under the old one moves over once
@@ -866,6 +865,8 @@ const PAGES={main:'Settings',privacy:'Privacy policy',license:'Font license',too
 // ----- what the switches do: the garden and every game keep their own, so all of them are set -----
 const GAME_KEYS=GAMES.map(g=>g.sounds||g.key);
 function setAll(o){for(const key of GAME_KEYS)try{const s=JSON.parse(localStorage.getItem(key)||'null'),v=s&&typeof s==='object'&&!Array.isArray(s)?s:{};localStorage.setItem(key,JSON.stringify(Object.assign(v,o)))}catch(e){}}
+// the speech bubble in a game is the same switch: a game asks here how it stands, and tells it here when it was tapped there (build.py puts the other half into every game)
+window.GardenTalk=v=>{if(typeof v==='boolean'&&v!==!!P.talk){P.talk=v;save();setAll({talk:v})}return!!P.talk};
 function flip(k){
   if(k==='music'&&!P.music)GardenMusic.hush(false);
   if(k==='talk'){GardenVoice.stop();P.talk=GardenVoice.able?!P.talk:true;if(P.talk)GardenVoice.speak('Reading aloud is on.',{split:true,rate:.88,pitch:1.12},ok=>{P.talk=ok;save();setAll({talk:ok})})}else P[k]=!P[k];
