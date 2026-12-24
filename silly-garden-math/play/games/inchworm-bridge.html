@@ -4,6 +4,34 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>/* for browsers that were never updated: what the garden draws with, where it is missing. A newer browser is left as it is. The same as ../app-words/src/old.js */
+(() => {
+  const put = (o, k, f) => { if (o && !o[k]) Object.defineProperty(o, k, { value: f, writable: true, configurable: true }) };
+  const round = function (x, y, w, h, r = 0) {
+    let q = (Array.isArray(r) ? r : [r]).map(a => typeof a === 'number' ? Math.abs(a) : Math.abs(a && a.x) || 0);
+    if (![x, y, w, h, ...q].every(Number.isFinite)) return;
+    q = q.length === 1 ? [q[0], q[0], q[0], q[0]] : q.length === 2 ? [q[0], q[1], q[0], q[1]] : q.length === 3 ? [q[0], q[1], q[2], q[1]] : q;   // top left, top right, bottom right, bottom left
+    if (w < 0) { x += w; w = -w; q = [q[1], q[0], q[3], q[2]] } if (h < 0) { y += h; h = -h; q = [q[3], q[2], q[1], q[0]] }
+    const k = Math.min(1, w / (q[0] + q[1] || 1), w / (q[2] + q[3] || 1), h / (q[1] + q[2] || 1), h / (q[3] + q[0] || 1)); const [a, b, c, d] = q.map(v => v * k), P = Math.PI;
+    this.moveTo(x + a, y); this.lineTo(x + w - b, y); if (b) this.arc(x + w - b, y + b, b, -P / 2, 0);
+    this.lineTo(x + w, y + h - c); if (c) this.arc(x + w - c, y + h - c, c, 0, P / 2);
+    this.lineTo(x + d, y + h); if (d) this.arc(x + d, y + h - d, d, P / 2, P);
+    this.lineTo(x, y + a); if (a) this.arc(x + a, y + a, a, P, P * 1.5); this.closePath(); this.moveTo(x, y);
+  };
+  for (const c of ['CanvasRenderingContext2D', 'Path2D']) put(window[c] && window[c].prototype, 'roundRect', round);
+  const at = function (n) { n = Math.trunc(n) || 0; return this[n < 0 ? this.length + n : n] };
+  put(Array.prototype, 'at', at); put(String.prototype, 'at', at);
+  put(Object, 'fromEntries', e => { const o = {}; for (const [k, v] of e) o[k] = v; return o });
+  put(Array.prototype, 'findLastIndex', function (f, t) { for (let i = this.length - 1; i >= 0; i--) if (f.call(t, this[i], i, this)) return i; return -1 });
+  put(Array.prototype, 'findLast', function (f, t) { const i = this.findLastIndex(f, t); return i < 0 ? undefined : this[i] });
+  put(Object, 'hasOwn', (o, k) => Object.prototype.hasOwnProperty.call(o, k));
+  put(Array.prototype, 'flat', function (n = 1) { return this.reduce((a, v) => a.concat(Array.isArray(v) && n > 0 ? v.flat(n - 1) : [v]), []) });
+  put(Array.prototype, 'flatMap', function (f, t) { return this.map(f, t).flat() });
+  put(String.prototype, 'replaceAll', function (a, b) { return a instanceof RegExp ? this.replace(a, b) : this.split(a).join(b) });
+  put(String.prototype, 'matchAll', function* (r) { const q = new RegExp(r, r.flags); let m; while ((m = q.exec(this))) { if (m[0] === '') q.lastIndex++; yield m } });
+  put(Element.prototype, 'replaceChildren', function (...n) { while (this.lastChild) this.removeChild(this.lastChild); this.append(...n) });
+  put(window, 'queueMicrotask', f => { Promise.resolve().then(f) });
+})();</script>
 <title>Inchworm bridge: Silly Garden Math</title>
 <meta name="robots" content="noindex">
 <style>/* Fredoka, Copyright 2016 The Fredoka Project Authors, SIL Open Font License 1.1 (see fonts/OFL.txt) */
@@ -46,7 +74,7 @@ const GardenVoice=(()=>{
     const list=()=>{try{return[...sy.getVoices()].filter(v=>v.localService!==false)}catch(e){return[]}},choose=()=>{voice=list().filter(v=>/^en/i.test(v.lang)).sort((a,b)=>score(b)-score(a))[0]||null};
     choose();try{sy.addEventListener('voiceschanged',choose)}catch(e){}
     return{voices:()=>list().length,talking:()=>!!sy.speaking,stop(){sy.cancel()},
-      speak(t,how,on){sy.cancel();kept=[];if(!voice)choose();if(!voice&&sy.getVoices().length)return on.fail();for(const p of how.split?t.split(/(?<=[.!?])\s+/):[t]){const u=new U(p);if(voice)u.voice=voice;u.lang=voice?voice.lang:'en-US';u.rate=how.rate||.88;u.pitch=how.pitch||1.12;
+      speak(t,how,on){sy.cancel();kept=[];if(!voice)choose();if(!voice&&sy.getVoices().length)return on.fail();for(const p of how.split?t.replace(/([.!?])\s+/g,'$1\u0001').split('\u0001'):[t]){const u=new U(p);if(voice)u.voice=voice;u.lang=voice?voice.lang:'en-US';u.rate=how.rate||.88;u.pitch=how.pitch||1.12;
         u.onstart=()=>on.start();u.onerror=e=>{const k=e&&e.error;if(k!=='canceled'&&k!=='interrupted')on.fail()};kept.push(u);sy.speak(u)}}};
   }
   const own=window.GardenVoiceEngine,engine=own||browserEngine();
