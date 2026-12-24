@@ -495,8 +495,8 @@ function drawLand(x0,y0,x1,y1,k){
 
 // ===== which levels are done: the one shared piece that knows (hats, colors and the filling garden will read it too) =====
 const KEY='garden-words:garden';                       // the garden's own things, saved in this browser only
-let P={v:1,music:true,sound:true,talk:false,last:null,color:'green',hat:null,done:{}};   // talk starts off (we, Dec 24): the speech bubble turns it on, here or in any game. last: the spot the caterpillar is at. done: a copy of what was seen in the games
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object'&&!Array.isArray(s))P={...P,...s};if(!P.done||typeof P.done!=='object')P.done={}}catch(e){}
+let P={v:1,music:true,sound:true,talk:false,voice:1,last:null,color:'green',hat:null,done:{}};   // talk starts off (we, Dec 24): the speech bubble turns it on, here or in any game. voice: saved since then. Before, "on" was only how it began and not somebody's choice, so it is off once more. last: the spot the caterpillar is at. done: a copy of what was seen in the games
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object'&&!Array.isArray(s)){P={...P,...s};if(!s.voice)P.talk=false}if(!P.done||typeof P.done!=='object')P.done={}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
 // a game that changed its name: what was saved under the old one moves over once
 for(const g of GAMES)for(const old of g.old||[])try{const v=localStorage.getItem(old);if(v&&localStorage.getItem(g.key)==null)localStorage.setItem(g.key,v)}catch(e){}
@@ -875,7 +875,7 @@ function flip(k){
 // ----- start over: everything but the choice of sounds -----
 function startOver(){
   for(const g of GAMES)for(const key of[g.key,...(g.sounds?[g.sounds]:[]),...(g.old||[])])try{localStorage.removeItem(key)}catch(e){}
-  const{music,sound,talk}=P;P={v:1,music,sound,talk,last:null,color:'green',hat:null,done:{}};Gifts.start();Progress.refresh();if(!music||!sound||talk)setAll({music,sound,talk});save();
+  const{music,sound,talk}=P;P={v:1,music,sound,talk,voice:1,last:null,color:'green',hat:null,done:{}};Gifts.start();Progress.refresh();if(!music||!sound||talk)setAll({music,sound,talk});save();
   for(const g of GAMES){stars[g.id]=g.done.map(()=>0);pops[g.id]={v:0,x:0}}for(const o of Garden.things)o.st=o.t=0;gifts=[];news=[];bits=[];small=null;played=false;dream.t=-1.3;dream.a=0;
   Object.assign(Dress,{say:null,off:null,drop:null,joy:0});placeMe();closeSettings();showTitle();T.born=now;$('say').textContent='The garden is new again.';
 }

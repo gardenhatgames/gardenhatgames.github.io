@@ -33,7 +33,7 @@ window.gardenHush=on=>{try{const p=window.parent;if(on===false&&p.GardenMusic)p.
 <script>/* reading aloud: the garden and all its games share one switch, and it starts off */
 (()=>{const K='garden-words:friend-maker',G='garden-words:garden',get=k=>{try{const s=JSON.parse(localStorage.getItem(k)||'null');return s&&typeof s==='object'&&!Array.isArray(s)?s:null}catch(e){return null}};
 let up=null;try{if(window.parent!==window&&window.parent.GardenTalk)up=v=>window.parent.GardenTalk(v)}catch(e){}
-const g=get(G);let on=up?up():g?!!g.talk:!!(get(K)||{}).talk;window.gardenTalkOn=on;
+const g=get(G);let on=up?up():g?!!g.voice&&!!g.talk:!!(get(K)||{}).talk;window.gardenTalkOn=on;
 const put=Storage.prototype.setItem,mine=get(K);if(mine&&!!mine.talk!==on)try{put.call(localStorage,K,JSON.stringify({...mine,talk:on}))}catch(e){}
 Storage.prototype.setItem=function(k,v){if(k===K)try{const t=JSON.parse(v).talk;if(typeof t==='boolean'&&t!==on){on=t;if(up)up(t);else{const s=get(G);if(s)put.call(this,G,JSON.stringify({...s,talk:t}))}}}catch(e){}return put.call(this,k,v)}})()</script>
 
