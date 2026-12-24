@@ -59,7 +59,7 @@ h1,h2,p{margin:0}
 .daily{padding:0;overflow:hidden}
 #day{display:flex;width:100%;align-items:center;gap:14px;text-align:left;padding:12px 14px;border-radius:20px;transition:transform .12s ease-out}#day:active{transform:scale(.98)}
 .leaf{flex:none;width:58px;border-radius:12px;overflow:hidden;background:var(--page);text-align:center;box-shadow:0 0 0 1px var(--edge)}
-.leaf i{display:block;font-style:normal;font-weight:700;font-size:14px;line-height:21px;background:var(--plum);color:#fff}.leaf b{display:block;font-size:27px;line-height:38px;font-weight:750;color:var(--name)}
+.leaf i{display:block;font-style:normal;font-weight:700;font-size:calc(14px*var(--ef,1));line-height:calc(21px/var(--zl,1));background:var(--plum);color:#fff}.leaf b{display:block;font-size:calc(27px*var(--ef,1));line-height:calc(38px/var(--zl,1));font-weight:750;color:var(--name)}
 .dt{flex:1 1 auto}.dt>b{display:block;font-size:1.3rem;line-height:1.15;font-weight:700}.dt small{display:block;font-size:.94rem;line-height:1.3;color:var(--soft);margin-top:2px}
 .ds{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;font-size:.94rem;line-height:1.3;color:var(--soft);margin-top:2px}
 .ds em{font-style:normal;font-weight:700}.ds .on{background:var(--gold);color:#1f1420;border-radius:8px;padding:1px 8px}.ds .ok{color:var(--good);display:flex;align-items:center}.ds svg{width:1.15em;height:1.15em;margin-right:4px}
@@ -79,13 +79,13 @@ h1,h2,p{margin:0}
 #fade{position:fixed;left:0;right:0;top:0;bottom:0;z-index:9;background:#5a2a55;opacity:0;pointer-events:none;transition:opacity .3s ease}#fade.on{opacity:1;pointer-events:auto;transition:opacity .2s ease}
 .ct{width:100%;height:var(--ct);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff7ec}
 .cn{line-height:0}.cn svg{width:var(--cw);height:auto;fill:#fff7ec;display:block}
-.ct p{margin:0;font-size:1.12rem;font-weight:600;line-height:1.3;color:#f3d9ec}
+.ct p{margin:0;font-size:var(--cs,1.12rem);font-weight:600;line-height:1.3;color:#f3d9ec}
 .cb{width:100%;height:var(--cb);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 20px env(safe-area-inset-bottom,0px)}
 #start{background:#5a2a55;color:#fff;border-radius:22px;min-height:64px;width:76%;max-width:300px;font-size:1.7rem;font-weight:750;line-height:1.1;box-shadow:0 5px 0 #341731;transition:transform .1s ease-out,box-shadow .1s ease-out}
 #start:active{transform:translateY(4px);box-shadow:0 1px 0 #341731;transition:none}
 #resume{color:#5a2a55;font-weight:700;font-size:1.06rem;line-height:1.2;min-height:48px;padding:10px 14px 4px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
 .cb p{margin:8px 0 0;font-size:.88rem;line-height:1.2;color:#6a4a60}
-.across #wall{display:none}.low .cb p{display:none}.low .ct p{font-size:1rem}
+.across #wall{display:none}.low .cb p{display:none}
 .across .cover{flex-direction:column;justify-content:center;right:auto;width:46%}.across .ct,.across .cb{height:auto}.across .cb{padding-top:18px}
 .across #start{background:var(--gold);color:#1f1420;box-shadow:0 5px 0 #a87a12}.across #resume{color:#fff7ec}.across .cb p{color:#f3d9ec}
 #dark rect{fill:#2a1230;opacity:0}
@@ -106,21 +106,21 @@ h1,h2,p{margin:0}
 /* playing */
 #play{height:100%;padding-bottom:env(safe-area-inset-bottom,0px);display:flex;flex-direction:column;align-items:center;overflow:hidden}
 .head{position:relative;padding-top:env(safe-area-inset-top,0px)!important;align-self:stretch;flex:none;background:var(--plum);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 6px}
-.head button{min-height:50px;padding:0 12px;font-weight:650;font-size:1rem;white-space:nowrap}
-.head .t{font-weight:700;font-size:1.06rem;text-align:center;line-height:1.15;flex:1 1 auto}
+.head button{min-height:50px;padding:0 12px;font-weight:650;font-size:var(--hb,1rem);white-space:nowrap}
+.head .t{font-weight:700;font-size:var(--ht,1.06rem);text-align:center;line-height:1.15;flex:1 1 auto}
 #bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.18)}#bar i{display:block;height:4px;width:0;background:var(--gold);border-radius:0 2px 2px 0;transition:width .45s cubic-bezier(.2,.8,.3,1)}
 .stage{flex:none;padding-top:6px}
 .board{position:relative;background:var(--paper);width:calc(var(--c)*var(--n));height:calc(var(--c)*var(--n));margin:0 auto;font-size:var(--c)}
 .cell{position:absolute;width:var(--c);height:var(--c);display:block;text-align:center;overflow:hidden;color:var(--ink);background:var(--paper);transition:background-color .16s}
 .cell.sel{transition:none}
 .fx{position:absolute;left:0;top:0;right:0;bottom:0;background:var(--gold);opacity:0}
-.ghost{position:absolute;left:0;right:0;top:0;height:100%;font-size:calc(var(--c)*.68/var(--z));line-height:var(--c);font-weight:600;color:var(--mine)}.cages .ghost{font-size:calc(var(--c)*.56/var(--z));line-height:calc(var(--c)*1.24)}
-.cell .v{position:absolute;left:0;right:0;top:0;height:100%;font-size:calc(var(--c)*.68/var(--z));line-height:var(--c);font-weight:700;font-variant-numeric:tabular-nums}
-.cages .cell .v{font-size:calc(var(--c)*.56/var(--z));line-height:calc(var(--c)*1.24)}
+.ghost{position:absolute;left:0;right:0;top:0;height:100%;font-size:calc(var(--c)*.68/var(--z));line-height:calc(var(--c)/var(--zl,1));font-weight:600;color:var(--mine)}.cages .ghost{font-size:calc(var(--c)*.56/var(--z));line-height:calc(var(--c)*1.24/var(--zl,1))}
+.cell .v{position:absolute;left:0;right:0;top:0;height:100%;font-size:calc(var(--c)*.68/var(--z));line-height:calc(var(--c)/var(--zl,1));font-weight:700;font-variant-numeric:tabular-nums}
+.cages .cell .v{font-size:calc(var(--c)*.56/var(--z));line-height:calc(var(--c)*1.24/var(--zl,1))}
 .cell.mine .v{color:var(--mine);font-weight:600}
 .cell .g{position:absolute;left:calc(var(--c)*.08);top:calc(var(--c)*.055);font-size:var(--gs);line-height:1.05;font-weight:700;white-space:nowrap;letter-spacing:-.02em}
 .nt{position:absolute;left:4%;right:4%;top:4%;bottom:4%;display:block}
-.nt i{position:absolute;font-style:normal;text-align:center;font-weight:600;color:var(--ink);font-size:var(--ns);line-height:var(--nh);height:var(--nh);width:var(--nw)}
+.nt i{position:absolute;font-style:normal;text-align:center;font-weight:600;color:var(--ink);font-size:var(--ns);line-height:calc(var(--nh)/var(--zl,1));height:var(--nh);width:var(--nw)}
 .nt i.hi{background:var(--gold);color:#1f1420;border-radius:4px}
 .nt i.ok{color:var(--good);font-weight:800}
 .nt i.no{color:var(--bad);font-weight:700;text-decoration:line-through;text-decoration-thickness:2px}
@@ -208,6 +208,8 @@ h1,h2,p{margin:0}
 /* a tablet or a wide window: the keys and the words are as wide as the board and right under it, and it all sits a little above the middle */
 .tablet .stage{padding-top:calc(6px + var(--top,0px))}.tablet .ctl{align-items:center;justify-content:flex-start}.tablet .panel{left:calc(50% - var(--pw)/2);right:auto;width:var(--pw);bottom:auto;height:var(--ph)}
 .tablet .coach{max-width:560px}.tablet .reading .coach,.tabside .reading .coach{flex:0 1 auto}.tablet .coach>:first-child{margin-top:0}.tabside .ctl{align-items:center;align-self:stretch}.tabside .panel{justify-content:center}.tablet .panel .say,.tabside .panel .say{flex:0 1 auto}.tablet .btns,.tabside .btns{margin-top:18px}
+/* very large letters on a narrow screen */
+.huge .foot{grid-template-columns:minmax(0,1fr)}.huge .pick{flex-direction:column}.huge .leaf{display:none}.huge .btns button{padding:8px 6px}.huge .head button{padding:0 6px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 </style>
@@ -246,6 +248,7 @@ h1,h2,p{margin:0}
 <div class="veil" id="veil" hidden></div>
 <div id="live" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
 <div id="probe" aria-hidden="true" style="position:absolute;visibility:hidden;font-size:100px;line-height:1;top:0;left:0;width:1px;overflow:hidden">0</div>
+<div id="probe2" aria-hidden="true" style="position:absolute;visibility:hidden;font-size:10px;line-height:100px;top:0;left:0;width:1px;overflow:hidden">0</div>
 <script>
 const ICON={wipe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5.500H20V18.500H9L3 12Z"/><path d="M12 9.500L16.500 14.500M16.500 9.500L12 14.500"/></svg>'};
 const CAT="<svg viewBox=\"222 184 128 60\" aria-hidden=\"true\"><ellipse cx=\"292\" cy=\"236\" rx=\"58\" ry=\"5\" fill=\"#b57f12\" opacity=\".5\"/><g ><path d=\"M238 236C232 206 262 187 296 190C332 192 350 214 345 236Z\" fill=\"#6c5a78\"/><path d=\"M296 190C332 192 350 214 345 236H312C330 222 322 200 296 190Z\" fill=\"#574663\"/><path d=\"M285 191l3 11M298 191l2 12M311 194l0 11\" stroke=\"#4a3a56\" stroke-width=\"4\" stroke-linecap=\"round\"/></g><g ><path d=\"M342 230C346 243 318 241 290 238C280 237 279 229 289 229C312 230 328 231 336 224Z\" fill=\"#7d6a8a\"/><path d=\"M289 229C281 229 280 237 290 238L298 238.600V229.300Z\" fill=\"#f3e6ee\"/></g><path d=\"M229 214L231 195L243 204ZM262 204L274 196L275 215Z\" fill=\"#6c5a78\"/><path d=\"M233 209L234 201L240 205ZM266 205L271 201L272 209Z\" fill=\"#d98aa0\"/><path d=\"M226 220C226 206 238 201 252 201C267 201 278 207 278 220C278 232 267 237 252 237C237 237 226 232 226 220Z\" fill=\"#7d6a8a\"/><path d=\"M240 229C240 223 246 221 252 221S264 223 264 229S258 236 252 236S240 235 240 229Z\" fill=\"#f3e6ee\"/><g class=\"lids\"><g fill=\"#f7c843\"><circle cx=\"239.500\" cy=\"216.500\" r=\"4.400\"/><circle cx=\"264.500\" cy=\"216.500\" r=\"4.400\"/></g><g fill=\"#2b1c33\"><ellipse cx=\"239.500\" cy=\"216.500\" rx=\"1.900\" ry=\"3.600\"/><ellipse cx=\"264.500\" cy=\"216.500\" rx=\"1.900\" ry=\"3.600\"/></g></g><path d=\"M249.500 223.500H254.500L252 226.500Z\" fill=\"#c9607a\"/><path d=\"M252 226.500V229M252 229Q249 231 247 229M252 229Q255 231 257 229\" stroke=\"#2b1c33\" stroke-width=\"1.400\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M248 202v7M253 201v8M258 202v7\" stroke=\"#574663\" stroke-width=\"2.600\" stroke-linecap=\"round\"/></svg>",AWAKE="<g class=\"lids\"><g fill=\"#f7c843\"><circle cx=\"239.500\" cy=\"216.500\" r=\"4.400\"/><circle cx=\"264.500\" cy=\"216.500\" r=\"4.400\"/></g><g fill=\"#2b1c33\"><ellipse cx=\"239.500\" cy=\"216.500\" rx=\"1.900\" ry=\"3.600\"/><ellipse cx=\"264.500\" cy=\"216.500\" rx=\"1.900\" ry=\"3.600\"/></g></g>";
@@ -2392,6 +2395,10 @@ const SCORE=(function(){
 const Sound=(function(){
   let ac=null,out=null,fx=null,tune=null,room=null,timer=0,next=0,n=0,rest=0,on={sound:true,music:false};const kept=new Map();
   const buf=(v,m)=>{const k=v+(m||'');if(!kept.has(k)){const d=VOICE[v](m),b=ac.createBuffer(1,d.length,VOICE.RATE);b.getChannelData(0).set(d);kept.set(k,b)}return kept.get(k)};
+  // the room the chimes ring in. A browser refuses one that isn't made at the sound card's own speed (48,000 or 44,100 a second, not our
+  // 24,000), so it is drawn again at that speed. More steps a second add up to more, so each is made smaller by the same share (k)
+  function hall(){const a=VOICE.room(),k=VOICE.RATE/ac.sampleRate,n=Math.floor(a.length/k),b=ac.createBuffer(1,n,ac.sampleRate),o=b.getChannelData(0);
+    for(let i=0;i<n;i++){const x=i*k,j=x|0;o[i]=(a[j]+((a[j+1]||0)-a[j])*(x-j))*k}return b}
   // phones only let sound start from a touch, so this is called from one
   function wake(){
     if(!on.sound&&!on.music)return false;
@@ -2400,12 +2407,12 @@ const Sound=(function(){
         try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}       // beside a podcast, and silent with the ring switch
         out=ac.createDynamicsCompressor();out.threshold.value=-10;out.ratio.value=6;out.connect(ac.destination);
         fx=ac.createGain();fx.gain.value=.55;fx.connect(out);tune=ac.createGain();tune.gain.value=0;tune.connect(out);
-        const c=ac.createConvolver();c.normalize=false;c.buffer=buf('room');room=ac.createGain();room.gain.value=.3;room.connect(c);c.connect(out)}
+        try{const c=ac.createConvolver();c.normalize=false;c.buffer=hall();const q=ac.createGain();q.gain.value=.3;q.connect(c);c.connect(out);room=q}catch(e){}}     // without a room the chimes still ring, only drier
       if(ac.state!=='running'&&ac.resume){const p=ac.resume();if(p&&p.catch)p.catch(()=>{})}
       clearTimeout(rest);if(!on.music)rest=setTimeout(()=>{if(!on.music&&ac)hush()},20000);
       return true}catch(e){return false}}
   const hush=()=>{try{const p=ac&&ac.suspend&&ac.suspend();if(p&&p.catch)p.catch(()=>{})}catch(e){}};
-  function note(v,m,at,loud,to){const s=ac.createBufferSource(),q=ac.createGain();s.buffer=buf(v,m);q.gain.value=loud;s.connect(q);q.connect(to);if(to===fx){if(v==='bell')q.connect(room)}s.start(Math.max(ac.currentTime,at));return s}
+  function note(v,m,at,loud,to){const s=ac.createBufferSource(),q=ac.createGain();s.buffer=buf(v,m);q.gain.value=loud;s.connect(q);q.connect(to);if(to===fx){if(v==='bell'&&room)q.connect(room)}s.start(Math.max(ac.currentTime,at));return s}
   const PENTA=[62,64,66,69,71,74,76,78,81];
   const PLAY={
     place(t,d){note('wood',PENTA[(d||5)-1]+12-((d||5)>5?12:0),t,.5,fx)},
@@ -2422,11 +2429,11 @@ const Sound=(function(){
     if(next<ac.currentTime-.5)next=ac.currentTime+.1;
     while(next<ac.currentTime+1.6){for(const [at,v,m,l] of SCORE.bar(n,Math.random)){const s=note(v,m,next+at,l,tune);playing.add(s);s.onended=()=>playing.delete(s)}n++;next+=SCORE.BAR}}catch(e){}}
   const playing=new Set(),glide=(v,t)=>{try{const q=tune.gain,now=ac.currentTime;q.cancelScheduledValues(now);q.setValueAtTime(q.value,now);q.linearRampToValueAtTime(v,now+t)}catch(e){}};
-  function start(){if(timer||!on.music||!wake())return;next=ac.currentTime+1;glide(.5,3);timer=setInterval(ahead,400);cook()}
+  function start(){if(!on.music||!wake()||timer)return;next=ac.currentTime+1;glide(.5,3);timer=setInterval(ahead,400);cook()}
   function stop(){if(!timer)return;clearInterval(timer);timer=0;glide(0,.8);const old=[...playing];playing.clear();setTimeout(()=>{for(const s of old)try{s.stop()}catch(e){}},900)}
   return {play,
     set(s){on={sound:!!s.sound,music:!!s.music};if(!on.music)stop()},
-    touch(){if(on.music)start()},                         // the first touch starts the music, if it is switched on
+    touch(){if(on.music)start()},                         // the first touch starts the music, if it is switched on; the next ones make sure that it wasn't refused
     away(){stop();clearTimeout(rest);if(ac)hush()},       // the phone is locked or another app is in front
     get state(){return {ac:!!ac,music:!!timer,bar:n}}};
 })();
@@ -2504,12 +2511,12 @@ function uncover(){const h=$('home');$('fade').classList.remove('on');if(!h.clas
 function begin(){let still=false;try{still=matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){}if(still){uncover();drawHome();return}$('fade').classList.add('on');setTimeout(()=>{if($('home').classList.contains('front')){uncover();drawHome()}else uncover()},220)}
 // how close the picture comes: as wide as the phone lets the cat and the curtains be, with room for the name above and Play below
 function setCover(){const h=$('home');if(!h.classList.contains('front'))return;
-  const W=window.innerWidth,top=$('art').offsetTop||0,H=window.innerHeight-top,rs=parseFloat(document.documentElement.style.fontSize)||17,A=$('art').offsetHeight||Math.min(340,Math.max(180,window.innerHeight*.34)),s=Math.min(W/390,A/316),across=W>H*1.15,css=h.style,px=(k,v)=>css.setProperty(k,Math.round(v*100)/100+'px');
-  const more=$('resume').hidden?0:52,low=H<600;let k,seat,x=0,cw;
+  const W=window.innerWidth,top=$('art').offsetTop||0,H=window.innerHeight-top,rs=LET,z=z0(),A=$('art').offsetHeight||Math.min(340,Math.max(180,window.innerHeight*.34)),s=Math.min(W/390,A/316),across=W>H*1.15,css=h.style,px=(k,v)=>css.setProperty(k,Math.round(v*100)/100+'px');
+  const more=$('resume').hidden?0:document.body.classList.contains('huge')?Math.max(52,Math.ceil(30*.55*1.06*rs/(W-68))*1.28*rs+14):52,low=H<600;let k,seat,x=0,cw;
   if(across){k=Math.min(H/306,W*.56/330);seat=H-62*k;x=W*.2;cw=Math.min(W*.35,480)}
   else{const cb=Math.max(low?96:124,rs*(low?5.6:7.3))+more;cw=Math.min(W*.86,440);const ct=cw*.235+rs*1.5+(low?14:34);
     k=Math.min(W*1.24/390,(H-ct-cb)/306);const free=H-ct-cb-306*k,up=free*.42;px('--ct',ct+up);px('--cb',cb+free-up);seat=ct+up+282*k}
-  h.classList.toggle('low',low);h.classList.toggle('across',across);
+  px('--cs',Math.min(rs*(low?1:1.12),W/12)/z);h.classList.toggle('low',low);h.classList.toggle('across',across);
   const f=k/s;px('--cw',cw);css.setProperty('--fk',f.toFixed(4));px('--fx',x);px('--fy',seat-f*(A-68*s));px('--drop',Math.min(0,A-H-2))}
 function home(){uncover();hint=null;learn=null;tidyLearn();panel();S.last=id&&S.games[id]?id:S.last;tidyDays();save();$('play').hidden=true;$('home').hidden=false;drawHome();sky();$('home').scrollTop=0}
 // every change goes through here, so that Undo can take it back. A new one leaves nothing to redo
@@ -2604,29 +2611,35 @@ function draw(){
 // everything fits the screen it is on: the board as wide as the phone, then keys as tall as the room allows
 function layout(){
   const R=document.documentElement;
-  R.style.fontSize='';let rs=parseFloat(getComputedStyle(R).fontSize)||17;rs=Math.min(30,Math.max(16,rs)*S.set.size);R.style.fontSize=rs+'px';
-  $('home').classList.toggle('wide',(Math.min(window.innerWidth,560)-73)/4<rs*4.05*z0());
+  R.style.fontSize='100px';const told=parseFloat(getComputedStyle(R).fontSize)/100||1;   // some browsers count their own enlarging in this number
+  R.style.fontSize='';let rs=(parseFloat(getComputedStyle(R).fontSize)||17)/told;rs=Math.min(30,Math.max(16,rs)*S.set.size);
+  // a phone set to large letters: the game follows it up to a third larger, on top of its own word size. Beyond that the words no longer fit
+  const zoom=z0(),most=Math.min(zoom,1.36);if(window.innerWidth<300)rs=Math.min(rs,window.innerWidth/11/most);LET=rs*most;R.style.fontSize=(most===zoom?rs:rs*most/zoom)+'px';R.style.setProperty('--ef',most/zoom);
+  {const l=$('probe2').offsetHeight/100;R.style.setProperty('--zl',l>.5&&l<6?l:1)}         // and some enlarge the lines the numbers stand on, too
+  document.body.classList.toggle('huge',window.innerWidth/LET<13.5);
+  $('home').classList.toggle('wide',(Math.min(window.innerWidth,560)-73)/4<LET*4.05);
   setCover();if(!g)return;
   const W=window.innerWidth,Hh=window.innerHeight-(parseFloat(getComputedStyle($('play')).paddingBottom)||0),N=p.N,side=W>Hh&&(Hh<620||W>Hh*1.2),big=Math.min(W,window.innerHeight)>560,tall=big&&!side,css=$('play').style,px=(k,v)=>css.setProperty(k,typeof v==='number'?Math.round(v*100)/100+'px':v);
   document.body.classList.toggle('sideways',side);document.body.classList.toggle('tablet',tall);document.body.classList.toggle('tabside',big&&side); // big: a tablet or a wide window. Phones get none of what follows for it
   // some phones enlarge every letter: find out by how much, so that the numbers still fit their squares
-  const pr=$('probe').offsetHeight/100,z=pr>.5&&pr<4?pr:1;css.setProperty('--z',z);
+  const z=zoom;css.setProperty('--z',z);
+  px('--hb',Math.min(LET,W*.0745)/z);px('--ht',Math.min(LET*1.06,W*(W<300?.07:.08))/z);
   const head=Math.max(50,$('head').offsetHeight||50),tiny=N===3,free=Hh-head-6;
   let b,rows,kh,top=0,w=side?Math.min(420,W-Math.min(free-6,W*.6,big?760:1e4)-24):Math.min(W,tall?760:560);const keys=tiny?N:N+1,room=tiny?lessonRoom(side?w:tall?Math.min(W,560):W,side?free-8:free-128,side?56:66):null;
-  let th=tiny?room.ans||Math.min(side?170:210,rs*9.6):Math.min(76,Math.max(50,rs*2.6));
+  let th=tiny?room.ans||Math.min(side?170:210,rs*9.6):W<300?42:Math.min(76,Math.max(50,rs*2.6));
   if(side){b=Math.min(free-6,W*.6,big?760:1e4);rows=keys>7?2:1;kh=Math.min(big?84:68,Math.max(38,(free-8-th-8*rows-10)/rows))}
-  else{const least=tall?62:46,most=tall?92:78;b=Math.min(W-10,tiny?Math.min(tall?420:330,W*.8):tall?Math.min(760,free-215*Math.max(1,rs/17)):560);rows=keys>7?2:1;kh=(free-b-8-th-8*rows-12)/rows;
-    if(kh<(tall?least:44)&&rows===2&&(w-16-keys*4)/keys>30){rows=1;kh=free-b-8-th-8-12}
+  else{const least=tall?62:W<300?32:46,most=tall?92:78;b=Math.min(W-10,tiny?Math.min(tall?420:330,W*.8):tall?Math.min(760,free-215*Math.max(1,rs/17)):560);rows=keys>7?2:1;kh=(free-b-8-th-8*rows-12)/rows;
+    if(kh<Math.min(least,tall?99:44)&&rows===2&&(w-16-keys*4)/keys>30){rows=1;kh=free-b-8-th-8-12}
     if(kh<least){b-=(least-kh)*rows;kh=least}if(tiny)b=Math.min(b,free-8-room.next);kh=Math.min(rows===1?Math.max(88,most):most,kh);
     if(!tiny){const spare=free-b-8-th-8*rows-12-kh*rows;if(spare>0)th=Math.max(th,Math.min(tall?80:64,th+spare*.4))}}
   if(tall){w=tiny?Math.min(W,560):Math.min(W,Math.max(420,b+10));const keysH=8+th+(8+kh)*rows+12;top=Math.max(0,(free-b-keysH)*.4);px('--top',top);px('--pw',Math.min(W,Math.max(420,b+10)));px('--ph',Math.min(free-b-top-8,Math.max(keysH,330)))}
   // on a tall phone the four buttons over the keys get some of the room too
-  b=Math.max(tiny?120:180,b);const c=Math.floor(b/N*(window.devicePixelRatio>1?2:1))/(window.devicePixelRatio>1?2:1);
+  b=Math.max(W<300?96:tiny?120:180,b);const c=Math.floor(b/N*(window.devicePixelRatio>1?2:1))/(window.devicePixelRatio>1?2:1);
   const per=Math.ceil(keys/rows),gap=rows===1&&keys>8?4:8;px('--c',c);px('--th',th);px('--kh',kh);px('--kw',Math.floor((w-16-gap*(per-1))/per*10)/10-.1);$('pad').style.gap=(gap<8?'8px 4px':'8px');
-  px('--tl',Math.min(rs*.88,((w-40)/4-10)/2.75/z,(th-32)/1.15/z));$('tools').style.maxWidth=$('pad').style.maxWidth=w+'px';
-  px('--ks',Math.min(kh*.62,big?46:38)/z);noteSizes(css,p,c,z);$('ctl').classList.toggle('roomy',(side?free:free-b-top)>290);
+  px('--tl',Math.min(LET*.88/z,((w-40)/4-10)/2.75/z,(th-32)/1.15/z));$('tools').style.maxWidth=$('pad').style.maxWidth=w+'px';
+  px('--ks',Math.min(kh*.62,big?46:38,parseFloat(css.getPropertyValue('--kw'))*1.25)/z);noteSizes(css,p,c,z);$('ctl').classList.toggle('roomy',(side?free:free-b-top)>290);
 }
-const z0=()=>{const x=$('probe').offsetHeight/100;return x>.5&&x<4?x:1};
+const z0=()=>{const x=$('probe').offsetHeight/100;return x>.5&&x<6?x:1};let LET=17; // how large a word on the screen really is
 // how tall the lesson's words get: the longest one above the keys, with its reply to a wrong number, and the longest one with a Next button.
 // The board makes room for both, so nothing is cut off and the board stays the same size from step to step. If that isn't enough, the words get smaller.
 function lessonRoom(w,room,keys){
@@ -2683,7 +2696,7 @@ function howTo(k){
   s='<h2>How sudoku works</h2><p>Fill in the empty squares so that every row, every column and every 3 by 3 box has the numbers 1 to 9, each of them once.</p>',
   both='<h3>Playing</h3><p>Tap a square, then a number. <b>Notes</b> lets you jot small numbers in a square while you think. <b>Hint</b> first shows where to look, and then why.</p>'+(k==='s'?'':'<button class="plain" data-a="tiny">Try a tiny one</button>');
   sheet((k==='c'?c:k==='s'?s:s+c)+both+`<button class="big" data-a="shut">${g&&!$('play').hidden?'Let’s play':'Done'}</button>`,{tiny(){shut();startLearn(g&&!learn&&!$('play').hidden&&S.games[id]===g?id:null)}})}
-function demoHTML(t){const q=E.parse(t),c=64,st={set(k,v){this.o+=k+':'+v+';'},o:`--c:${c}px;--n:3;--z:1;`};noteSizes({setProperty:(a,b)=>st.set(a,b)},q,c,1);
+function demoHTML(t){const q=E.parse(t),c=64,st={set(k,v){this.o+=k+':'+v+';'},o:`--c:${c}px;--n:3;--z:${z0()};`};noteSizes({setProperty:(a,b)=>st.set(a,b)},q,c,z0());
   return `<div class="board cages demo" style="${st.o}" aria-hidden="true">${squares(q).replace(/<button/g,'<div').replace(/<\/button>/g,'</div>').replace(/tabindex="-?\d"/g,'').replace(/<span class="v"><\/span>/g,()=>`<span class="v">${q.answer[st.i=(st.i??-1)+1]}</span>`)}${lines(q)}</div>`}
 
 // ---- learning number cages on a tiny puzzle, one thought at a time. nothing here is saved but that it was seen
@@ -2742,7 +2755,7 @@ function drawHome(){
 function dress(){const R=document.documentElement;if(S.set.look==='auto')R.removeAttribute('data-look');else R.setAttribute('data-look',S.set.look);layout();if(g&&!$('play').hidden)draw()}
 
 // ---- touches and keys
-document.addEventListener('pointerup',()=>Sound.touch(),true);document.addEventListener('keydown',()=>Sound.touch(),true);
+for(const e of ['pointerup','click'])document.addEventListener(e,()=>Sound.touch(),true);document.addEventListener('keydown',()=>Sound.touch(),true);
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');
   if(!onSheet&&e.target.closest('#home #cat'))return wake();
