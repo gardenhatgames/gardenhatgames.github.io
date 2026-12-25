@@ -63,6 +63,11 @@ footer.three>span{flex:1 0 100%;text-align:center;padding-bottom:0}
 #there{flex:1 0 100%;text-align:center}
 [hidden]{display:none!important}
 footer a{color:#236b2c;font-weight:600;text-underline-offset:3px}
+footer.three{column-gap:16px}
+#follow{padding:10px 0;border:0;background:none;color:#236b2c;font:600 16px/1.5 Fredoka,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#follow:focus-visible{outline:4px solid #ffcf3a;outline-offset:3px}
+#pages{flex:1 0 100%;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:0 10px}
+#pages a{display:inline-block;margin-top:10px;padding:0 20px;border-radius:25px;background:#ffcf3a;color:#1d3320;font:600 18px/50px Fredoka,system-ui,sans-serif;text-decoration:none}
 @media (min-width:760px){
 .hill{height:252px}
 .hill svg{width:3120px;height:259px;margin-left:-1560px}
@@ -116,13 +121,15 @@ footer.three>span{flex:none;padding-bottom:10px}
 </div>
 <p class="free">All three games are free to play here. There are no ads and nothing to sign up for.</p>
 </main>
-<footer class="three"><span>© 2026 Garden Hat Games</span><a href="privacy/">Privacy policy</a><button id="open" type="button">Support our games</button><form id="ask" hidden><label for="sum">For grown-ups only: what is <span id="q"></span>?</label><input id="sum" inputmode="numeric" autocomplete="off" maxlength="3"><button type="submit">OK</button></form><p id="there" hidden><a rel="noopener noreferrer" href="https://ko-fi.com/gardenhatgames">Go to Ko-fi</a></p></footer>
+<footer class="three"><span>© 2026 Garden Hat Games</span><button id="open" type="button">Support our games</button><button id="follow" type="button">Follow us</button><a href="privacy/">Privacy policy</a><form id="ask" hidden><label for="sum">For grown-ups only: what is <span id="q"></span>?</label><input id="sum" inputmode="numeric" autocomplete="off" maxlength="3"><button type="submit">OK</button></form><p id="there" hidden><a rel="noopener noreferrer" href="https://ko-fi.com/gardenhatgames">Go to Ko-fi</a></p><p id="pages" hidden><a rel="noopener noreferrer" href="https://bsky.app/profile/gardenhatgames.bsky.social">Bluesky</a><a rel="noopener noreferrer" href="https://www.instagram.com/gardenhatgames/">Instagram</a><a rel="noopener noreferrer" href="https://www.pinterest.com/gardenhatgames/">Pinterest</a></p></footer>
 <script>
-// the only way out of this website waits behind a question for grown-ups
-var $=function(i){return document.getElementById(i)},w='zero one two three four five six seven eight nine'.split(' '),a,b;
+// the two ways out of this website, Ko-fi and our own pages elsewhere, wait behind one question for grown-ups. One right answer opens both
+var $=function(i){return document.getElementById(i)},w='zero one two three four five six seven eight nine'.split(' '),a,b,way,right=false;
 function ask(){a=6+Math.floor(Math.random()*4);b=3+Math.floor(Math.random()*7);$('q').textContent=w[a]+' times '+w[b];$('sum').value=''}
-$('open').onclick=function(){ask();$('open').hidden=true;$('ask').hidden=false;$('sum').focus()};
-$('ask').onsubmit=function(e){e.preventDefault();if(+$('sum').value===a*b){$('ask').hidden=true;$('there').hidden=false;$('there').firstChild.focus()}else ask()};
+function go(){$('ask').hidden=true;$('there').hidden=way!=='there';$('pages').hidden=way!=='pages';$(way).firstChild.focus()}
+function tap(to){return function(){way=to;if(right)return go();if($('ask').hidden){ask();$('ask').hidden=false}$('sum').focus()}}
+$('open').onclick=tap('there');$('follow').onclick=tap('pages');
+$('ask').onsubmit=function(e){e.preventDefault();if(+$('sum').value===a*b){right=true;go()}else{ask();$('sum').focus()}};
 </script>
 </body>
 </html>
