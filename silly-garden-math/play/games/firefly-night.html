@@ -506,7 +506,7 @@ GardenMath.fireflyNight.createGame = function ({ ctx, kit, tell, onFriend, onDon
   // a tap: a star lets its fireflies go, a firefly dodges, a friend mumbles
   function nudge(p) {
     const s = stars.filter(s => s.st === 'sit').map(s => [Math.hypot(s.x - p.x, s.y - p.y) - s.R, s]).sort((a, b) => a[0] - b[0])[0];
-    if (s && s[0] < 14 * L.u && !big && stage === 'play') { helps = 0; return release(s[1], 1) }
+    if (s && s[0] < 14 * L.u && !big && stage === 'play') { helps = 0; const q = s[1], twin = q.seat >= 0 && spare3() && inSeat(across(q.seat)); release(q, 1); if (twin && twin.st === 'sit') { release(twin, 1); if (!stars.length) say('Now make bigger stars!') } return }   // fireflies left over at the wheel: both stars of a pair were too small, so both let go
     if (lv === 2 && nudge2(p) || lv === 3 && nudge3(p)) return true;
     if (lv === 1) for (const k of KINDS) { const g = seat(k), h = homes[k]; if (Math.abs(p.x - g.x) < L.sw / 2 && p.y > L.rowTop - 6 * L.u) { h.v += h.wake > .6 ? 330 : 90; h.slot = 1; if (h.wake > .6) { h.mood = 'cheer'; h.moodT = 1.2; sfx.hop() } else sfx.yawn(); if (stage === 'play' && !big) say(FRIENDS[k].stars + ' stars the same size wake the ' + NAME[k] + '.'); return true } }
     const b = free().map(b => [Math.hypot(b.x - p.x, b.y - p.y), b]).sort((a, b) => a[0] - b[0])[0]; if (b && b[0] < 34 * L.u) { const a = Math.atan2(b[1].y - p.y, b[1].x - p.x), v = (calm ? 60 : 230) * L.u; b[1].vx += Math.cos(a) * v; b[1].vy += Math.sin(a) * v; b[1].hotV = 1; sfx.hum(rnd(0, 6) | 0); return true }
@@ -889,6 +889,7 @@ GardenMath.fireflyNight.createGame = function ({ ctx, kit, tell, onFriend, onDon
   function regroup() { // two stars of one size on different beams move across from each other
     for (const a of stars) { if (a.seat < 0 || inSeat(across(a.seat))?.n === a.n) continue; const c = stars.find(c => c !== a && c.seat >= 0 && c.n === a.n && inSeat(across(c.seat))?.n !== c.n); if (!c) continue; const to = across(a.seat), b = inSeat(to), from = c.seat; c.seat = to; if (b) b.seat = from; return true } return false;
   }
+  const spare3 = () => lv === 3 && D.st === 'rest' && stars.filter(s => s.seat >= 0).length === seats3() && (free().length > 0 || stars.length > seats3()) && beams().every(([a, b]) => a.n === b.n);   // every seat has a star, but fireflies are left over: not done yet
   const beams = () => Array.from({ length: seats3() / 2 }, (_, j) => [inSeat(j * 2), inSeat(j * 2 + 1)]);
   function arrive3(s) {
     burst(s.x, s.y, ['#ffffff', hue(s.n)], 6, 90); if (s.seat < 0) return; const o = inSeat(across(s.seat)); D.beat[s.seat] = 1; D.tv += (s.seat & 1 ? 1 : -1) * (calm ? 0 : .5);
@@ -933,7 +934,7 @@ GardenMath.fireflyNight.createGame = function ({ ctx, kit, tell, onFriend, onDon
   function tick3(h) {
     const u = L.u, K = D.K, tgt = angles3(K); D.t += h; moveCrew(h); if (D.bub && (D.bub.t += h) > 2.3) D.bub = null; D.giggle = Math.max(0, D.giggle - h / .9); for (let i = 0; i < 12; i++) D.beat[i] = Math.max(0, D.beat[i] - h / .7);
     for (const q of kept) { q.t += h; if (q.out) q.out = Math.min(1, q.out + h / .8) } if (kept[0] && kept[0].out >= 1) kept.shift();
-    for (let j = 0; j < 3; j++) { D.grow[j] = clamp(D.grow[j] + (j < K / 2 ? 1 : -1) * h / .5, 0, 1); if (j < K / 2) D.a[j] = chase(D.a[j] ?? tgt[j], tgt[j], 4.5, h); const a = inSeat(j * 2), b = inSeat(j * 2 + 1), on = D.ss.length || a && b && a.n === b.n && a.st === 'sit' && b.st === 'sit' ? 1 : 0; D.m[j] = chase(D.m[j], on, 7, h) }
+    for (let j = 0; j < 3; j++) { D.grow[j] = clamp(D.grow[j] + (j < K / 2 ? 1 : -1) * h / .5, 0, 1); if (j < K / 2) D.a[j] = chase(D.a[j] ?? tgt[j], tgt[j], 4.5, h); const a = inSeat(j * 2), b = inSeat(j * 2 + 1), on = D.ss.length || !spare3() && a && b && a.n === b.n && a.st === 'sit' && b.st === 'sit' ? 1 : 0; D.m[j] = chase(D.m[j], on, 7, h) }
     D.rider = chase(D.rider, TUNE3.rider[K], 5, h);
     // how it leans: the heavier side goes down, like a real wheel
     let pull = 0; if (D.st === 'rest' || D.st === 'tip') for (const s of stars) if (s.st === 'sit' && s.seat >= 0) pull += s.n * (s.seat & 1 ? 1 : -1) * Math.cos(D.a[s.seat >> 1]);
@@ -1024,17 +1025,18 @@ GardenMath.fireflyNight.createGame = function ({ ctx, kit, tell, onFriend, onDon
     hold = chase(hold, drawing || ghost?.pts ? 1 : 0, drawing || ghost?.pts ? 14 : 4, h); for (const b of bugs) { moveBug(b, h); b.hot = chase(b.hot, b.got ? 1 : 0, 12, h); if (b.spin > 0) b.spin = Math.max(0, b.spin - h / .7) }
     for (const s of [...stars]) if (s.st !== 'form' && s.st !== 'big') moveStar(s, h); if (big && big.s) moveBig(h); for (const w of [...walkers]) moveWalker(w, h);
     for (const k of KINDS) { const o = homes[k]; o.br += h; const was = o.wake; o.wake += clamp(o.up - o.wake, -h / 1.1, h / .55); o.v -= o.v || o.y ? 1500 * h : 0; o.y += o.v * h; if (o.y <= 0) { o.y = 0; o.v = 0 } if (o.moodT > 0 && (o.moodT -= h) <= 0) o.mood = 'happy'; o.slot = Math.max(0, o.slot - h / 1.1); if (o.lit > 0) o.lit = Math.min(1, o.lit + h / .8); o.color = chase(o.color, o.met ? 1 : 0, 3, h) }
-    if (lv === 2) tick2(h); if (lv === 3) tick3(h); low = lv === 3 ? chase(low, 1, 1.2, h) : low < .001 ? 0 : chase(low, 0, 1.2, h);
+    if (lv === 2) tick2(h); if (lv === 3) tick3(h); extra3 = chase(extra3, spare3() && stars.every(s => s.st === 'sit') ? 1 : 0, 6, h); low = lv === 3 ? chase(low, 1, 1.2, h) : low < .001 ? 0 : chase(low, 0, 1.2, h);
     if (lv === 1 && stage === 'end') { party += h; for (const k of KINDS) { const o = homes[k]; if (woke[k] && !calm && o.y === 0 && ((party * 1.7 + SEAT[k] * .25) % 1) < h * 1.7) { o.v = 230; o.mood = 'cheer'; o.moodT = 9 } } }
     if (stage !== 'play') return;
     if (!drawing && !ghost) idle += h; const settled = stars.every(s => s.st === 'sit') && !strokes.size && !big; quiet = settled ? quiet + h : 0; if (dirty && quiet > TUNE.think) judge();
-    if (!big && !(lv > 1 && D.st !== 'rest') && !ghost && !strokes.size && free().every(b => b.wait <= 0) && stars.every(s => s.st === 'sit') && idle > (loops ? TUNE.idle : TUNE.first)) startGhost();
+    if (!big && !(lv > 1 && D.st !== 'rest') && !ghost && !strokes.size && free().every(b => b.wait <= 0) && stars.every(s => s.st === 'sit') && idle > (lv === 3 && spare3() ? 2.2 : loops ? TUNE.idle : TUNE.first)) startGhost();
     if (ghost) { ghost.t += h; if (ghost.t > (ghost.tap ? 2.4 : 3)) { ghost = null; idle = loops ? 0 : TUNE.first - 1.4 } }
   }
 
   // ---------- drawing ----------
   const SKYS = [['#38307c', '#7a55a6', '#f0a0a4'], ['#2c2a70', '#5b4699', '#c98bb4'], ['#232562', '#443f8d', '#8f7dbb'], ['#1c1f54', '#36397f', '#6d78b4']];
   const skyCol = i => { const a = Math.floor(clamp(dusk, 0, 3)), b = Math.min(3, a + 1); return mix(SKYS[a][i], SKYS[b][i], dusk - a) };
+  let extra3 = 0;   // how much the fireflies that are left over hop and shine
   let low = 0;   // in level 3 the moon stays low, beside the wheel
   const moonAt = () => ({ x: W * lerp(.86, .62, dusk / 3 * (1 - low)), y: lerp(L.sky * .86, L.bar + 56 * L.u, smooth(dusk / 3) * (1 - low)), r: 27 * L.u });
   function scenery() {
@@ -1076,7 +1078,9 @@ GardenMath.fireflyNight.createGame = function ({ ctx, kit, tell, onFriend, onDon
   }
   function trail(s) { const q = s.trail; if (q.length < 2) return; for (let i = 1; i < q.length; i++) { const a = 1 - (now - q[i][2]) / .55; if (a <= 0) continue; ctx.globalAlpha = a * .5; seg(q[i - 1][0], q[i - 1][1], q[i][0], q[i][1], hue(s.n), s.r * .9 * a) } ctx.globalAlpha = 1 }
   function drawBug(b) {
-    const u = L.u, s = TUNE.bug * u, bl = b.perch != null && b.sit > .5; if (b.on <= 0) return; let x = b.x, y = b.y, rot = b.tilt; if (b.spin > 0) { const q = smooth(1 - b.spin) * TAU; x += Math.sin(q) * 15 * u; y -= (1 - Math.cos(q)) * 15 * u; rot += q }
+    const u = L.u, s = TUNE.bug * u, bl = b.perch != null && b.sit > .5; if (b.on <= 0) return; let x = b.x, y = b.y, rot = b.tilt;
+    if (extra3 > .01) { const q = Math.max(0, Math.sin(now * 5.2 - b.sx * 9)); if (!calm) y -= q * 20 * u * extra3; ctx.globalAlpha = extra3; circ(x, y, (24 + 3 * q) * u, 'rgba(255,243,184,.16)'); ring(x, y, (24 + 3 * q) * u, '#fff3b8', 3 * u); ctx.globalAlpha = 1 }   // left over at the wheel: "us too!"
+    if (b.spin > 0) { const q = smooth(1 - b.spin) * TAU; x += Math.sin(q) * 15 * u; y -= (1 - Math.cos(q)) * 15 * u; rot += q }
     const lit = bl ? (Math.sin(now * 5.2 + b.seed) > -.1 ? 1 : .12) : .78 + .22 * Math.sin(now * 2.1 + b.seed); b.lit = chase(b.lit, lit, 14, frameDt); firefly(x, y, s * (1 + .24 * b.hot) * lerp(.5, 1, b.on), { lit: Math.max(b.lit, b.hot), hot: b.hot, wing: now * 34 + b.seed * 9, sit: b.sit, tilt: rot, alpha: b.on, shut: bl && Math.sin(now * .7 + b.seed) > .93, lx: clamp(b.vx / (90 * u), -1, 1), ly: clamp(b.vy / (90 * u), -1, 1) });
     if (b.hot > .05) { ctx.globalAlpha = b.hot * .9; ring(x, y - 2 * u, 25 * u * (1.3 - .3 * b.hot), '#fffbd0', 2.6 * u); ctx.globalAlpha = 1 }
   }
