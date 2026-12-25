@@ -234,6 +234,7 @@ const TUNE={
   reach:78,                     // a finger this close to a road counts as on it
   snap:30,                      // stop this close to a bus stop and the bus rolls the rest of the way
   home:215,                     // once it is this close to the end of the beach road, the bus rolls in by itself
+  pull:24,                      // a finger that moves this far is pulling; less is a tap, and a tap takes back one stop at most
   undo:14,                      // pull this far back past a stop before its friends go back
   pan:1.7,tilt:1.3,             // seconds to move to the next garden, and up or down to the beach
 };
@@ -488,7 +489,7 @@ function makeCaterpillarBus(env,lv=0){ // lv 0: level 1. lv 1: level 2, with the
   const g={st:'home',p:0,t:0,cam:1,msg:'',msgA:0,idle:0,busy:0,tries:0,drove:false,demo:null,demoT:0,glow:null,parts:[],pops:[],ui:0,nextA:0,eq:'',bubble:null,off:0,shake:0,shades:0,auto:false,sun:0};
   let k=1,vw=390,vh=700,R=null,B=0,ways=[],riders=[],sea=[],word=rnd(WORDS.won.length);
   const bus={seats:0,curl:0,hide:false,c:[],s:0,v:0,ph:0,n:0,pop:0,sq:0,sqV:0,seg:[],look:[0,-.3],mood:'happy',on:false,foot:0};
-  const tr={c:[],s:0,dir:0};                   // where the finger wants the bus: which roads, and how far along
+  const tr={c:[],s:0,dir:0,tap:false,undone:0,was:''}; // where the finger wants the bus: which roads, and how far along. tap: it hasn't pulled yet; undone, was: how many stops this touch took back, and the last one
   const cr={x:0,to:0,w:0,up:0,happy:0,shades:0,mv:0};
   const home={x:-60,v:0};
   let log=[],drag=null;                        // log: what happened at each stop behind the bus, so backing up can undo it
@@ -532,9 +533,10 @@ function makeCaterpillarBus(env,lv=0){ // lv 0: level 1. lv 1: level 2, with the
   const forkAt=(j,c)=>R.begins(c)[j+1];
   function project(q){ // the place on a road nearest to the finger, and the roads that lead there
     let best=null,bc=1e9;
-    R.pieces.forEach((arms,i)=>arms.forEach((p,o)=>{let d=1e9,j=0;for(let m=0;m<p.X.length;m++){const e=Math.hypot(p.X[m]-q.x,p.Y[m]-q.y);if(e<d){d=e;j=m}}if(d>TUNE.reach)return;
+    R.pieces.forEach((arms,i)=>arms.forEach((p,o)=>{let d=1e9,j=0;for(let m=0;m<p.X.length;m++){const e=Math.hypot(p.X[m]-q.x,p.Y[m]-q.y);if(e<d){d=e;j=m}}
+      const near=i>0&&i<=R.n&&(i>log.length||o!==bus.c[i-1])&&(Math.hypot(p.sign.x-q.x,p.sign.y-q.y)<34||p.at.some(a=>Math.hypot(a.x-q.x,a.y-12-q.y)<24));if(near)d=0;if(d>TUNE.reach)return;   // a finger on the friends or their number means their stop
       let c=[],stop=false;for(let z=0;z<Math.min(i-1,R.n);z++){const v=z<tr.c.length?tr.c[z]:R.fork(z)?null:0;if(v==null){stop=true;break}c.push(v)}
-      let s;if(stop)s=forkAt(c.length,c)-10;else{if(i>0&&i<=R.n)c.push(o);s=R.begins(c)[i]+p.S[j]}
+      let s;if(stop)s=forkAt(c.length,c)-10;else{if(i>0&&i<=R.n)c.push(o);s=R.begins(c)[i]+(near?p.stop:p.S[j])}
       s=clamp(s,R.from,R.end(c));const cost=d+Math.min(26,Math.abs(s-tr.s)*.07)+(i>0&&i<=R.n&&tr.c[i-1]!=null&&tr.c[i-1]!==o?6:0);if(cost<bc){bc=cost;best={c:norm(c),s}}}));
     return best;
   }
@@ -557,7 +559,9 @@ function makeCaterpillarBus(env,lv=0){ // lv 0: level 1. lv 1: level 2, with the
     const m=Math.ceil(dt/.004)||1,h=dt/m;
     for(let z=0;z<m;z++){const d=goal-bus.s;if(Math.abs(d)<.35){bus.s=goal;bus.v=0;break}const cap=d<0?TUNE.back:TUNE.top,want=Math.sign(d)*Math.min(cap,Math.sqrt(2*TUNE.accel*.75*Math.abs(d)),Math.abs(d)*13+8),dv=clamp(want-bus.v,-TUNE.accel*1.6*h,TUNE.accel*h*(d<0?1.6:1));bus.v+=d<0&&bus.v<=0||d>0&&bus.v>=0?dv:clamp(want-bus.v,-TUNE.accel*3*h,TUNE.accel*3*h);const st=bus.v*h;if(Math.abs(st)>=Math.abs(d)&&st*d>0){bus.s=goal;bus.v=0;break}bus.s+=st}
     if(bus.s===goal){
-      if(undo){unstop();return}
+      if(undo){ // a tap takes back one stop, never the whole trip; a finger that pulls the bus can go back as far as it likes
+        if(tr.tap&&tr.undone){tr.c=bus.c.slice();tr.s=bus.s;tr.dir=0;return}
+        tr.undone++;tr.was=log.length-1+','+bus.c[log.length-1];unstop();return}
       if(goal===ahead&&i<R.n&&known)stop(i);else if(goal===ahead&&i>=R.n)arrive();else if(g.auto){g.auto=false;g.idle=0}
     }
   }
@@ -595,7 +599,7 @@ function makeCaterpillarBus(env,lv=0){ // lv 0: level 1. lv 1: level 2, with the
     after(2.5,()=>{cr.shades=0;cr.to=crabHome();sfx.crab();let end=0;on.forEach((f,j)=>end=hop(f,{k:'seat',i:j},j*.09,{go:sfx.hop,end:()=>land1(f,j+1)}));
       after(end+.2,()=>backToFork(c))});
   }
-  function backToFork(c){g.hot=0;if(lv)g.bubble=null;let i=R.n-1;while(i>0&&!(R.fork(i)&&winning(T().seats,secs(),c.slice(0,i)).length))i--;tr.c=norm(c.slice(0,i));tr.s=R.fork(i)?forkAt(i,c)-10:R.from;tr.dir=-1;g.st='drive';g.auto=true;g.idle=0;bus.mood='happy'}
+  function backToFork(c){g.hot=0;if(lv)g.bubble=null;let i=R.n-1;while(i>0&&!(R.fork(i)&&winning(T().seats,secs(),c.slice(0,i)).length))i--;tr.c=norm(c.slice(0,i));tr.s=R.fork(i)?forkAt(i,c)-10:R.from;tr.dir=-1;tr.tap=false;g.st='drive';g.auto=true;g.idle=0;bus.mood='happy'}
   function win(on){
     g.st='won';g.t=0;bus.mood='cheer';bus.sqV+=calm?0:4;cr.happy=1;sfx.win();petals(28);tell(WORDS.wonTop(T().seats));g.eq=log.filter(e=>e.k!=='no').map((e,i)=>(i?(e.k==='on'?' + ':' − '):'')+e.who.length).join('')+' = '+on.length;
     const w=WORDS.won[word++%WORDS.won.length],f=on[on.length>>1];g.bubble={f,t:0,txt:w};
@@ -625,14 +629,17 @@ function makeCaterpillarBus(env,lv=0){ // lv 0: level 1. lv 1: level 2, with the
   const toV=q=>({x:(q.x-(W-390*k)/2)/k,y:q.y/k});
   function touch(fid,q){
     const v=toV(q);if(L3&&g.st!=='drive')return wheelTouch(fid,v);if(tickle(v)&&g.st!=='drive')return;if(g.st!=='drive'||drag)return;
-    const nose=R.at(bus.s,bus.c),grab=Math.hypot(v.x-nose.x,v.y-nose.y+6)<32;drag={fid,x:v.x,y:v.y,x0:v.x,y0:v.y,grab};g.idle=0;g.demo=null;
-    if(!grab&&aim(v)){g.auto=false;g.drove=true}
+    const nose=R.at(bus.s,bus.c),grab=Math.hypot(v.x-nose.x,v.y-nose.y+6)<32||riders.some(f=>!f.hop&&f.at.k==='seat'&&(q=>Math.hypot(v.x-q.x,v.y-q.y)<17)(pos(f)));   // a tap on a rider only tickles
+    drag={fid,x:v.x,y:v.y,x0:v.x,y0:v.y,grab};g.idle=0;g.demo=null;tr.tap=true;tr.undone=0;tr.was='';
+    if(!grab&&aim(v)){g.auto=false;g.drove=true;if(tr.s>bus.s-1)tr.dir=1}   // ahead of the bus is ahead, whatever the finger before this one wanted
   }
   function pull(fid,q){
-    if(L3&&wheelDrag(fid,toV(q)))return;if(!drag||drag.fid!==fid||g.st!=='drive')return;const v=toV(q);if(drag.grab){if(Math.hypot(v.x-drag.x0,v.y-drag.y0)<7)return;drag.grab=false;g.drove=true;g.auto=false}
+    if(L3&&wheelDrag(fid,toV(q)))return;if(!drag||drag.fid!==fid||g.st!=='drive')return;const v=toV(q);if(Math.hypot(v.x-drag.x0,v.y-drag.y0)>TUNE.pull)tr.tap=false;if(drag.grab){if(Math.hypot(v.x-drag.x0,v.y-drag.y0)<7)return;drag.grab=false;g.drove=true;g.auto=false}
     const d=Math.hypot(v.x-drag.x,v.y-drag.y),m=Math.min(60,Math.ceil(d/9));for(let i=1;i<=m;i++)aim({x:lerp(drag.x,v.x,i/m),y:lerp(drag.y,v.y,i/m)});drag.x=v.x;drag.y=v.y;g.idle=0;
   }
-  function lift(fid){if(L3)wheelLift(fid);if(drag&&drag.fid===fid)drag=null}
+  function lift(fid){if(L3)wheelLift(fid);if(!drag||drag.fid!==fid)return;drag=null;let i=0;while(i<log.length&&tr.c[i]===bus.c[i])i++;   // the stop the finger was after
+    if(g.st==='drive'&&i<R.n&&tr.c[i]!=null&&tr.was!==i+','+tr.c[i]&&tr.s>R.stopAt(i,tr.c)-TUNE.snap)tr.dir=1;   // let go right by a stop: the bus rolls in, even if the finger slipped back a little
+  }
   function tickle(v){
     for(const f of [...riders,...sea.filter(Boolean)]){if(f.hop)continue;const q=pos(f),y=q.y+(f.at.k==='sea'?B*g.cam:0);if(Math.hypot(v.x-q.x,v.y-y)<17){f.sqV+=calm?0:7;f.hey=.7;sfx.giggle();if(f.at.k==='sea')splash(f.at.i);return true}}
     if(L2)return tickle2(v);if(L3)return false;

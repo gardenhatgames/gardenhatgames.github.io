@@ -440,6 +440,7 @@ GardenMath.gardenPlanner.createGame = function ({ ctx, kit, tell, onGarden = () 
     peg: .46, pegOpen: .8,      // how near a corner a finger can be to grab it, in squares: a full bed, a bed with seeds left
     edge: .24, edgeOpen: .75,   // the same for the string between the pegs
     stick: .13,                 // how far past a line a finger goes before the bed follows, in squares
+    again: .5,                  // how far a finger pulls on bare soil, in squares, before a new bed takes the place of the one that's there
     stretch: .3,                // how much the string leans toward the finger, in squares
     seedGap: .032, seedTime: .25,   // seconds between seeds, and for one seed to fly
     ready: .85,                 // quiet time before the rain comes
@@ -587,8 +588,11 @@ GardenMath.gardenPlanner.createGame = function ({ ctx, kit, tell, onGarden = () 
     const c = Math.floor(f.x), r = Math.floor(f.y); if (onGuest(p)) return pokeGuest(p); if (c < 0 || r < 0 || c >= TUNE.cols || r >= TUNE.rows) return poke(p);
     const o = P().rocks.find(o => o.c === c && o.r === r); if (o) { wakeRock(o); say('Shh, the rock is napping!'); return }
     const k = sel && (!sel.bed || !exact(sel)) ? sel : packs().find(k => !k.bed) || packs().find(k => !exact(k)); if (!k) return poke(p);
-    if (k.bed) unplant(k, true); sel = k; tries++; g = { ...base, mode: 'stretch', pack: k, a: [c, r], ax: true, ay: true }; sfx.press(); dirt(p.x, p.y, 7); plantBed(k, rect(c, r, c, r), g.a); say(words(k.bed), '');
+    // a bed is there already: one tap must not throw it away, so the new one waits until the finger really pulls
+    if (k.bed) { sel = k; g = { ...base, mode: 'again', pack: k, a: [c, r], f0: f }; sfx.tap(); dirt(p.x, p.y, 4); return }
+    newBed(k, [c, r], base);
   }
+  function newBed(k, a, base) { if (k.bed) unplant(k, true); sel = k; tries++; g = { ...base, mode: 'stretch', pack: k, a, ax: true, ay: true }; sfx.press(); dirt(base.p.x, base.p.y, 7); plantBed(k, rect(...a, ...a), g.a); say(words(k.bed), '') }
   const onBench = p => L.side ? p.x > L.bx : p.y > L.by;
   function grab(f) { // the nearest peg, then the nearest string, then the middle of a bed
     for (const k of packs()) if (k.bed && cells(k.bed) < k.n && f.x > k.bed.c0 && f.x < k.bed.c1 + 1 && f.y > k.bed.r0 && f.y < k.bed.r1 + 1) { const b = k.bed, d = Math.hypot(Math.min(f.x - b.c0, b.c1 + 1 - f.x), Math.min(f.y - b.r0, b.r1 + 1 - f.y)); if (d > .45) return { pack: k, mode: 'pull', f0: f } }
@@ -623,7 +627,7 @@ GardenMath.gardenPlanner.createGame = function ({ ctx, kit, tell, onGarden = () 
   const overSoil = f => f.x > -.4 && f.y > -.6 && f.x < TUNE.cols + .4 && f.y < TUNE.rows + .3;
   function drag(id, p) {
     if (!g || g.id !== id) return; idle = 0; const d = Math.hypot(p.x - (g.p0 || p).x, p.y - (g.p0 || p).y); if (d > 9 * L.u) g.moved = true; if (g.mode === 'cloud') { water(g.wetAt || g.p, p, 0); g.wetAt = p } g.p = p;
-    if (g.mode === 'cloud') return; if (g.mode === 'pull') pullSide(); else if (g.mode === 'stretch') reach(); else if (g.mode === 'move') { if (g.moved) { const k = g.pack; g.away = onBench(p) } } else if (g.mode === 'carry') { const f = toCell(p); g.spot = g.moved && overSoil(f) && !onBench(p) ? carried(f) : null }
+    if (g.mode === 'cloud') return; if (g.mode === 'pull') pullSide(); else if (g.mode === 'stretch') reach(); else if (g.mode === 'again') { const f = toCell(p); if (Math.hypot(f.x - g.f0.x, f.y - g.f0.y) > TUNE.again) { newBed(g.pack, g.a, { id, p, p0: g.p0, dx: 0, dy: 0, moved: true, t: 0 }); reach() } } else if (g.mode === 'move') { if (g.moved) { const k = g.pack; g.away = onBench(p) } } else if (g.mode === 'carry') { const f = toCell(p); g.spot = g.moved && overSoil(f) && !onBench(p) ? carried(f) : null }
   }
   function lift(id, ok = true) {
     if (!g || g.id !== id) return; const q = g, k = q.pack; idle = 0; quiet = 0;
@@ -634,6 +638,7 @@ GardenMath.gardenPlanner.createGame = function ({ ctx, kit, tell, onGarden = () 
       const t = dropSpot(k); k.off.x -= (t.c0 - k.bed.c0) * U; k.off.y -= (t.r0 - k.bed.r0) * U; k.off.xV = k.off.yV = 0; const dc = t.c0 - k.bed.c0, dr = t.r0 - k.bed.r0;
       if (dc || dr) { k.seeds.forEach(s => { if (s.cell) s.cell = [s.cell[0] + dc, s.cell[1] + dr] }); k.birds.forEach(b => { b.cell = [b.cell[0] + dc, b.cell[1] + dr] }); k.view.x0 += dc * U; k.view.x1 += dc * U; k.view.y0 += dr * U; k.view.y1 += dr * U; k.bed = t } g = null; sfx.set(); return;
     }
+    if (q.mode === 'again') { g = null; if (ok) { wiggle(k); report(k) } return }
     if (q.mode === 'carry') { g = null; if (q.spot && ok) { sel = k; tries++; sfx.press(); plantBed(k, q.spot); report(k) } else if (!q.moved && packs().length > 1) say(`${k.n} seeds. Stretch out a bed!`); return }
     g = null; if (same(q.was, k.bed) && !q.moved) wiggle(k); report(k);
   }

@@ -503,7 +503,16 @@ GardenMath.hatStall.createGame = function ({ ctx, kit, tell, onDone, onFriends, 
   const closing = () => pay && pay.sum >= pay.price;   // enough coins are on their way: the hat is as good as sold
   function tryOn(h) {
     ghost = null; if (!run || run.st !== 'play' || closing()) { if (run && run.st !== 'finale') run.queue = h; return } if (h === tried) return; if (h.st !== 'shelf' && h.st !== 'home' && h.st !== 'drag' && h.st !== 'drop') return;
-    if (tried) { const q = tried; giveBack(pay.coins.length); shut(); tried = null; if (q.st !== 'drag') goHome(q) } run.tries++; run.idle = 0; bubble = bubble && { ...bubble, end: Math.min(bubble.end, now + .1) }; tried = h; pay = { price: h.price, sum: 0, coins: [], t: calm ? 1 : -.1, quiet: 0, holes: Array(h.price).fill(null), show: 0, pop: 0, over: 0 }; goHead(h); cat.ooh = .7;
+    if (tried && pay.coins.length) return swap(h);
+    if (tried) { const q = tried; shut(); tried = null; if (q.st !== 'drag') goHome(q) } run.tries++; run.idle = 0; bubble = bubble && { ...bubble, end: Math.min(bubble.end, now + .1) }; tried = h; pay = { price: h.price, sum: 0, coins: [], t: calm ? 1 : -.1, quiet: 0, holes: Array(h.price).fill(null), show: 0, pop: 0, over: 0 }; goHead(h); cat.ooh = .7;
+  }
+  function swap(h) { // another hat after some coins: they stay on the board, and only what the new hat doesn't need hops back
+    const q = tried; while (pay.sum >= h.price) giveBack(1); run.tries++; run.idle = 0; bubble = bubble && { ...bubble, end: Math.min(bubble.end, now + .1) };
+    Object.assign(pay, { price: h.price, holes: Array(h.price).fill(null), show: 0, quiet: 0 }); tried = h; if (q.st !== 'drag') goHome(q);
+    for (const b of beads) if (b.pay === pay && b.st === 'in') { b.st = 'fly'; launch(b, () => hole(b.i, pay.price), .22 + .03 * b.i, 12, { done: rest }) } goHead(h); cat.ooh = .7;
+  }
+  function tapWorn() { // a tap on the hat being tried takes it off, but not once coins are on the board: then it only hops. A pull still takes it off
+    if (!tried || closing()) return; if (pay.coins.length < 2) return takeOff(); run.idle = 0; tried.sv += 5; trick(tried); sfx.hat(1); const t = `${pay.price - pay.sum} more!`; if (line !== t) say(t);
   }
   function takeOff() { if (!tried || closing()) return; const q = tried; giveBack(pay.coins.length); shut(); tried = null; pay = null; goHome(q); run.idle = 0; say('Try any hat you like!') }
   const shut = () => { if (pay) boardOut = { price: pay.price, t: 0, n: pay.holes.map(() => 1) } };
@@ -520,15 +529,15 @@ GardenMath.hatStall.createGame = function ({ ctx, kit, tell, onDone, onFriends, 
   const toSlot = c => () => c.slot;
   function throwCoin(c) {
     if (!run || run.st === 'finale') return drop(c); run.idle = 0; if (!tried) { drop(c); c.vy -= 150; sfx.no(); for (const h of hats) if (h.st === 'shelf') h.sv += 2.5; if (run.st === 'play') { say('Pick a hat first!'); ghost = { hat: cheapest(), t: 0 } } return } if (closing()) { drop(c); c.vy -= 110; sfx.no(); return }
-    ghost = null; run.paid++; const base = pay.sum; pay.sum += c.v; pay.coins.push(c); pay.quiet = 0; c.base = base; c.st = 'fly'; sfx.toss(); const one = c.v === 1, P = pay, end = one ? hole(base, P.price) : [POP.x + (random() - .5) * 40, POP.y];
-    launch(c, () => end, TUNE.coinFly, TUNE.coinUp, { s: one ? TUNE.bead / R(1) * small(P) : 1, keep: c.moving, done: () => { c.st = 'laid'; if (one) { const b = newBead(c, base); beads.push(b); rest(b) } else burst(c) } }); c.moving = false;
+    ghost = null; run.paid++; const base = pay.sum; pay.sum += c.v; pay.coins.push(c); pay.quiet = 0; c.base = base; c.st = 'fly'; sfx.toss(); const one = c.v === 1, P = pay, pop = [POP.x + (random() - .5) * 40, POP.y];
+    launch(c, () => one ? hole(base, P.price) : pop, TUNE.coinFly, TUNE.coinUp, { s: one ? TUNE.bead / R(1) * small(P) : 1, keep: c.moving, done: () => { c.st = 'laid'; if (one) { const b = newBead(c, base); beads.push(b); rest(b) } else burst(c) } }); c.moving = false;
   }
   const newBead = (c, i) => ({ coin: c, i, pay, x: c.x, y: c.y, vx: 0, vy: 0, s: 1, sv: 0, rot: 0, st: 'fly' });
   function rest(b) { b.st = 'in'; b.pay.holes[b.i] = b; b.sv += 7; b.pay.show = b.pay.holes.filter(Boolean).length; b.pay.pop = 1; sfx.plink(b.i) }
   function burst(c) { // a big coin turns into ones. What doesn't fit bounces off the mole's hat, back to the purse
     const P = pay, extra = Math.max(0, c.base + c.v - P.price); sfx.pop(c.v); pops.push({ x: c.x, y: c.y, t: 0, r: R(c.v) }); const change = []; if (extra) { P.over = extra; let e = extra, k = 0; for (const v of [5, 1]) while (e >= v) { const n = newCoin(v, 'form'); n.x = L.px; n.y = L.py; coins.push(n); for (let i = 0; i < v; i++) change.push([n, i]); n.need = v; e -= v; k++ } pack(); if (!run.told) { run.told = true } say(lv > 1 ? `You get ${extra} back!` : `Too many! You get ${extra} back.`) }
     for (let j = 0; j < c.v; j++) {
-      const b = newBead(c, c.base + j); beads.push(b); if (b.i < P.price) { const T = TUNE.spray + TUNE.sprayMore * j, end = hole(b.i, P.price); launch(b, () => end, T, thrown(T), { done: rest }); continue }
+      const b = newBead(c, c.base + j); beads.push(b); if (b.i < P.price) { const T = TUNE.spray + TUNE.sprayMore * j; launch(b, () => hole(b.i, P.price), T, thrown(T), { done: rest }); continue }
       const m = b.i - P.price, [n, part] = change[m]; b.st = 'bonk'; launch(b, () => [HELM.x + (m % 3 - 1) * 14, HELM.y + 4], .26 + .06 * m, 16 + m * 3, { done: () => { mole.bv += 7; sfx.bonk(); b.st = 'change'; const a = part / 5 * TAU, o = n.v > 1 ? 17 : 0; launch(b, () => [n.slot[0] + Math.sin(a) * o, n.slot[1] - Math.cos(a) * o], .8 + .03 * m, 74, { done: () => { sfx.clink(); b.st = 'wait'; if (--n.need === 0) { beads = beads.filter(q => q.coinTo !== n); n.st = 'purse';[n.x, n.y] = n.slot; n.s = n.v > 1 ? .5 : TUNE.bead / R(1); n.sv = n.v > 1 ? 6 : 1; if (n.v > 1) { sfx.fuse(); pops.push({ x: n.x, y: n.y, t: 0, r: 26 }) } } } }) } }); b.coinTo = n;
     }
   }
@@ -850,7 +859,7 @@ GardenMath.hatStall.createGame = function ({ ctx, kit, tell, onDone, onFriends, 
   }
   function touch(id, p) {
     const [x, y] = unit(p), h = pick(x, y); if (!h) return; if (run) run.idle = 0;
-    if (h.cat) return toss(); if (h.pal) return poke(h.pal); if (h.mole) { mole.bv += 6; mole.blink = 1; sfx.bonk(); return } if (h.empty) { if (run && run.st === 'play') takeOff(); return }
+    if (h.cat) return toss(); if (h.pal) return poke(h.pal); if (h.mole) { mole.bv += 6; mole.blink = 1; sfx.bonk(); return } if (h.empty) { if (run && run.st === 'play') tapWorn(); return }
     if (h.board) { if (pay && !closing() && pay.coins.length) { giveBack(1); if (pay.sum) pay.quiet = 0; else if (line !== priceLine(tried)) say(priceLine(tried)) } return }
     if (h.hat && stage === 'home') { h.hat.sv += 5; h.hat.act = h.hat.act || 1; trick(h.hat); sfx.hat(1); return } if (h.hat && stage !== 'play') return;
     const o = h.hat || h.coin; o.held = true; press.set(id, { ...h, x, y, ox: 0, oy: 0, moved: false }); sfx.pick(); if (h.coin && ghost && ghost.coin) ghost = null;
@@ -862,7 +871,7 @@ GardenMath.hatStall.createGame = function ({ ctx, kit, tell, onDone, onFriends, 
   function letGo(id, ok) {
     const q = press.get(id); if (!q) return; press.delete(id); const o = q.hat || q.coin; o.held = false;
     if (q.coin) { if (o.st !== 'drag' && o.st !== 'purse') return; if (!ok) return drop(o); if (!q.moved) return throwCoin(o); if (o.y < L.py - 4 && (!L.flat || o.x < L.px - L.pw / 2)) { o.moving = true; throwCoin(o) } else drop(o); return }
-    const at0 = SLOT[o.slot], byShelf = Math.hypot(o.x - at0, o.y - SHELF) < 46, byCat = o.x < STALL.x + 6; if (!q.moved) { if (!ok) return; if (o === tried) takeOff(); else tryOn(o); return }
+    const at0 = SLOT[o.slot], byShelf = Math.hypot(o.x - at0, o.y - SHELF) < 46, byCat = o.x < STALL.x + 6; if (!q.moved) { if (!ok) return; if (o === tried) tapWorn(); else tryOn(o); return }
     if (o === tried) { if (ok && byCat) goHead(o); else { giveBack(pay.coins.length); shut(); tried = pay = null; goHome(o); if (run) say('Try any hat you like!') } return } if (!ok || byShelf || !run || run.st !== 'play' || closing()) { goHome(o); if (ok && !byShelf && run) run.queue = o } else tryOn(o);
   }
   function key(k) { if (!run || run.st !== 'play') return false; const v = { 1: 1, 5: 5, 0: 10 }[k]; if (!v) return false; const c = coins.find(q => q.st === 'purse' && q.v === v && !q.held); if (c) throwCoin(c); return true }
