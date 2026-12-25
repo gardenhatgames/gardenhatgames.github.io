@@ -10062,7 +10062,7 @@ const Sound = /* @__PURE__ */ (function() {
     learn = null;
     tidyLearn2();
     panel2();
-    S.last = id && S.games[id] ? id : S.last;
+    S.last = begun(id) ? id : goOn() || (id && S.games[id] ? id : S.last);
     tidyDays2();
     save();
     $("play").hidden = true;
@@ -10080,6 +10080,7 @@ const Sound = /* @__PURE__ */ (function() {
       flags.delete(c);
     }
     if (u.length) {
+      g.w = Date.now();
       g.u.push(u);
       if (g.u.length > 400) g.u.shift();
       g.r = [];
@@ -10096,10 +10097,29 @@ const Sound = /* @__PURE__ */ (function() {
       flags.delete(c);
     }
     sel = p.plug ? -1 : u[0][0];
+    held = true;
     look = 0;
     return num;
+  }, lift2 = function(cs) {
+    const out = new Map(cs.map((c) => [c, [c, 0, 0]])), seen = (q, d) => p.peers[q].some((r) => !cs.includes(r) && g.v[r] === d), now = (q) => out.has(q) ? out.get(q)[2] : g.n[q];
+    for (const c of cs) {
+      const d = g.v[c];
+      if (!d) continue;
+      let i = g.u.length - 1;
+      while (i >= 0 && !g.u[i].some((x) => x[0] === c)) i--;
+      if (i < 0) continue;
+      for (const [q, v, n] of g.u[i]) {
+        if (q === c) {
+          if (!v) {
+            for (let k = 1; k <= p.D; k++) if (n & E.bit(k) && !seen(c, k)) out.set(c, [c, 0, now(c) | E.bit(k)]);
+          }
+        } else if (n & E.bit(d) && !g.v[q] && !seen(q, d)) out.set(q, [q, 0, now(q) | E.bit(d)]);
+      }
+    }
+    return [...out.values()];
   }, put2 = function(d, sure) {
     if (won || p.plug) return;
+    held = false;
     if (learn) return learnPut2(d);
     if (sel < 0) {
       look = look === d ? 0 : d;
@@ -10124,7 +10144,7 @@ const Sound = /* @__PURE__ */ (function() {
     }
     if (g.v[c] === d && !sure) {
       Sound.play("away");
-      change2([[c, 0, 0]]);
+      change2(lift2([c]));
       save();
       draw2();
       return;
@@ -10144,7 +10164,8 @@ const Sound = /* @__PURE__ */ (function() {
   }, wipe2 = function() {
     if (won || p.plug || sel < 0 || p.given[sel]) return;
     if (g.v[sel] || g.n[sel]) Sound.play("away");
-    change2([[sel, 0, 0]]);
+    held = false;
+    change2(g.v[sel] ? lift2([sel]) : [[sel, 0, 0]]);
     save();
     draw2();
   }, undo2 = function() {
@@ -10220,7 +10241,7 @@ const Sound = /* @__PURE__ */ (function() {
       if (L.length > KEEP) L.shift();
     }
     delete S.games[id];
-    S.last = null;
+    S.last = goOn();
     const open_ = S.games[lv] && S.games[lv].u.length;
     if (R && open_) S.last = lv;
     save();
@@ -10679,7 +10700,7 @@ const Sound = /* @__PURE__ */ (function() {
         look = 0;
         draw2();
         tell2(w.length === 1 ? "Here it is." : "Here they are.", [["Leave " + (w.length === 1 ? "it" : "them"), panel2], ["Take " + (w.length === 1 ? "it" : "them") + " out", () => {
-          change2(w.map((c) => [c, 0, 0]));
+          change2(p.plug ? w.map((c) => [c, 0, 0]) : lift2(w));
           flags.clear();
           save();
           panel2();
@@ -10716,6 +10737,7 @@ const Sound = /* @__PURE__ */ (function() {
     }]], "", "", step3);
     else tell2(q.text, [["I’ll write it", () => {
       sel = q.end[0];
+      held = true;
       endHint2();
     }], ["Put it in", () => {
       sel = q.end[0];
@@ -10765,7 +10787,7 @@ const Sound = /* @__PURE__ */ (function() {
     }
     return { L, T: T.slice(0, draw_ ? 12 : 3), draw: draw_ };
   }, lead2 = function(q, last) {
-    const { L, T, draw: line } = trail2(q), M = p.M || p.N, from = guide ? guide.now : [p.N * 0.8, M + 0.4], way = [], hits = [];
+    const { L, T, draw: line } = trail2(q), M = p.M || p.N, A = spot([...L, ...T][0] || 0), from = guide ? guide.now : [Math.min(p.N - 0.5, A[0] + 1.2), Math.min(M - 1.3, A[1] + 0.9)], way = [], hits = [];
     noHand2();
     let t = 250, at = from;
     const go = (P, slow) => {
@@ -10798,9 +10820,9 @@ const Sound = /* @__PURE__ */ (function() {
       });
     }
     {
-      const e = at, N = p.N;
+      const e = at, N = p.N, low = e[1] + 0.55 > M - 0.42;
       t += 350;
-      go([e, [Math.min(N - 0.42, e[0] + 0.5), Math.min(M + 0.2, e[1] + 0.55)]], 3);
+      go([e, [low && e[0] + 0.5 > N - 0.42 ? e[0] - 0.95 : Math.min(N - 0.42, e[0] + 0.5), low ? Math.min(M - 0.42, e[1] + 0.1) : e[1] + 0.55]], 3);
     }
     const el = document.createElement("div");
     el.className = "whand lead";
@@ -11275,7 +11297,7 @@ const Sound = /* @__PURE__ */ (function() {
     supportShow($("supAsk"), $("supIn"));
   }, howTo2 = function(k) {
     const demo = "3|123231312|AABCDBCDD|3+3=1-7+";
-    const c = "<h2>How " + KIND.c.toLowerCase() + " works</h2><p>Fill every row and every column with the numbers 1 up to the size of the puzzle, each of them once.</p>" + demoHTML2(demo) + "<p>The thick lines make <b>cages</b>. The numbers in a cage have to make the number in its corner, using the sign beside it. Here, <b>3+</b> is 1 and 2, because 1 + 2 = 3.</p><p>With <b>−</b> and <b>÷</b>, a cage has two squares, and you start from the larger number. A number may appear twice in a cage, as long as it isn’t twice in a row or column.</p>", s = "<h2>How sudoku works</h2><p>Fill in the empty squares so that every row, every column and every 3 by 3 box has the numbers 1 to 9, each of them once.</p>", x = "<h2>How crossing sums work</h2><p>It’s like a crossword, with numbers instead of words. The purple squares tell you what the open squares have to add up to.</p>" + demoHTML2(SUMDEMO) + "<p>A number in an upper corner is the sum of the squares to its <b>right</b>. A number in a lower corner is the sum of the squares <b>below</b> it. Here, 1 + 2 = 3 across, and 1 + 3 = 4 down.</p><p>Use 1 to 9, and never the same number twice in one sum. So 4 is always 3 + 1, and 16 in two squares is always 9 + 7.</p>", k1 = "<h2>How sudoku with sums works</h2><p>Every row, every column and every box has each number once, like sudoku.</p>" + demoHTML2(DEMO.k) + "<p>The dashed lines make <b>cages</b>. The numbers in a cage add up to the small number in its corner, and a cage never holds the same number twice.</p><p>Small cages are a good place to start: 3 is always 1 + 2, and 17 in two squares is always 8 + 9.</p>", m = "<h2>How more or less works</h2><p>Every row and every column has each number once.</p>" + demoHTML2(DEMO.m) + "<p>A sign between two squares tells you which one is larger: its <b>point</b> is toward the <b>smaller</b> number, and its open side toward the larger one.</p><p>Look for signs in a row, one after the other. The square at the small end is a good place for a 1.</p>", t = "<h2>How towers works</h2><p>Every row and every column has each number once. Each number is a tower: a 4 is four floors high.</p>" + demoHTML2(DEMO.t) + "<p>The numbers around the edge say how many towers you’d <b>see</b> from there, looking along the row or column. A tall tower hides the lower ones behind it.</p><p>Here, the 2 on the left sees 2 and 3, and the 1 is hidden. A <b>1</b> at the edge is a good place to start: the tallest tower is right there.</p>", both = "<h3>Playing</h3><p>Tap a square, then a number. <b>Notes</b> lets you jot small numbers in a square while you think. <b>Hint</b> first shows where to look, and then why.</p>" + (k !== "c" && k !== "x" ? "" : `<button class="plain" data-a="tiny${k === "x" ? "x" : ""}">Try a tiny one</button>`);
+    const c = "<h2>How " + KIND.c.toLowerCase() + " works</h2><p>Fill every row and every column with the numbers 1 up to the size of the puzzle, each of them once.</p>" + demoHTML2(demo) + "<p>The thick lines make <b>cages</b>. The numbers in a cage have to make the number in its corner, using the sign beside it. Here, <b>3+</b> is 1 and 2, because 1 + 2 = 3.</p><p>With <b>−</b> and <b>÷</b>, a cage has two squares, and you start from the larger number. A number may appear twice in a cage, as long as it isn’t twice in a row or column.</p>", s = "<h2>How sudoku works</h2><p>Fill in the empty squares so that every row, every column and every 3 by 3 box has the numbers 1 to 9, each of them once.</p>", x = "<h2>How crossing sums work</h2><p>It’s like a crossword, with numbers instead of words. The purple squares tell you what the open squares have to add up to.</p>" + demoHTML2(SUMDEMO) + "<p>A number in an upper corner is the sum of the squares to its <b>right</b>. A number in a lower corner is the sum of the squares <b>below</b> it. Here, 1 + 2 = 3 across, and 1 + 3 = 4 down.</p><p>Use 1 to 9, and never the same number twice in one sum. So 4 is always 3 + 1, and 16 in two squares is always 9 + 7.</p>", k1 = "<h2>How sudoku with sums works</h2><p>Every row, every column and every box has each number once, like sudoku. The easy ones use 1 to 6, in boxes three squares wide and two high.</p>" + demoHTML2(DEMO.k) + "<p>The dashed lines make <b>cages</b>. The numbers in a cage add up to the small number in its corner, and a cage never holds the same number twice.</p><p>Small cages are a good place to start: 3 is always 1 + 2, and 17 in two squares is always 8 + 9.</p>", m = "<h2>How more or less works</h2><p>Every row and every column has each number once.</p>" + demoHTML2(DEMO.m) + "<p>A sign between two squares tells you which one is larger: its <b>point</b> is toward the <b>smaller</b> number, and its open side toward the larger one.</p><p>Look for signs in a row, one after the other. The square at the small end is a good place for a 1.</p>", t = "<h2>How towers works</h2><p>Every row and every column has each number once. Each number is a tower: a 4 is four floors high.</p>" + demoHTML2(DEMO.t) + "<p>The numbers around the edge say how many towers you’d <b>see</b> from there, looking along the row or column. A tall tower hides the lower ones behind it.</p><p>Here, the 2 on the left sees 2 and 3, and the 1 is hidden. A <b>1</b> at the edge is a good place to start: the tallest tower is right there.</p>", both = "<h3>Playing</h3><p>Tap a square, then a number. <b>Notes</b> lets you jot small numbers in a square while you think. <b>Hint</b> first shows where to look, and then why.</p>" + (k !== "c" && k !== "x" ? "" : `<button class="plain" data-a="tiny${k === "x" ? "x" : ""}">Try a tiny one</button>`);
     const go = (w) => {
       shut2();
       startLearn2(g && !learn && !$("play").hidden && S.games[id] === g ? id : null, w);
@@ -11492,7 +11514,7 @@ const Sound = /* @__PURE__ */ (function() {
     layout2();
     if (g && !$("play").hidden) draw2();
   };
-  var sound = sound2, rand = rand2, mix = mix2, turn = turn2, turnMore = turnMore2, turnTowers = turnTowers2, puzzleAt = puzzleAt2, nextPuzzle = nextPuzzle2, today = today2, dayPlan = dayPlan2, tidyDays = tidyDays2, dayDone = dayDone2, pickDay = pickDay2, open = open2, cover = cover2, uncover = uncover2, arrive = arrive2, begin = begin2, setCover = setCover2, home = home2, change = change2, step = step2, put = put2, wipe = wipe2, undo = undo2, redo = redo2, done = done2, broken = broken2, finished = finished2, light = light2, evening = evening2, sunset = sunset2, build = build2, squares = squares2, lines = lines2, fences = fences2, noteHTML = noteHTML2, draw = draw2, buttons = buttons2, layout = layout2, lessonRoom = lessonRoom2, noteSizes = noteSizes2, tell = tell2, panel = panel2, endHint = endHint2, askHint = askHint2, showHint = showHint2, noHand = noHand2, trail = trail2, lead = lead2, sheet = sheet2, shut = shut2, menu = menu2, settings = settings2, glide = glide2, filmOf = filmOf2, watch = watch2, film = film2, evening_ = evening_2, tale = tale2, supportAsk = supportAsk2, supportOpen = supportOpen2, supportTap = supportTap2, howTo = howTo2, demoHTML = demoHTML2, newTo = newTo2, startLearn = startLearn2, learnStep = learnStep2, learnPut = learnPut2, tidyLearn = tidyLearn2, endLearn = endLearn2, sky = sky2, wake = wake2, behind = behind2, oldOnes = oldOnes2, drawHome = drawHome2, dress = dress2;
+  var sound = sound2, rand = rand2, mix = mix2, turn = turn2, turnMore = turnMore2, turnTowers = turnTowers2, puzzleAt = puzzleAt2, nextPuzzle = nextPuzzle2, today = today2, dayPlan = dayPlan2, tidyDays = tidyDays2, dayDone = dayDone2, pickDay = pickDay2, open = open2, cover = cover2, uncover = uncover2, arrive = arrive2, begin = begin2, setCover = setCover2, home = home2, change = change2, step = step2, lift = lift2, put = put2, wipe = wipe2, undo = undo2, redo = redo2, done = done2, broken = broken2, finished = finished2, light = light2, evening = evening2, sunset = sunset2, build = build2, squares = squares2, lines = lines2, fences = fences2, noteHTML = noteHTML2, draw = draw2, buttons = buttons2, layout = layout2, lessonRoom = lessonRoom2, noteSizes = noteSizes2, tell = tell2, panel = panel2, endHint = endHint2, askHint = askHint2, showHint = showHint2, noHand = noHand2, trail = trail2, lead = lead2, sheet = sheet2, shut = shut2, menu = menu2, settings = settings2, glide = glide2, filmOf = filmOf2, watch = watch2, film = film2, evening_ = evening_2, tale = tale2, supportAsk = supportAsk2, supportOpen = supportOpen2, supportTap = supportTap2, howTo = howTo2, demoHTML = demoHTML2, newTo = newTo2, startLearn = startLearn2, learnStep = learnStep2, learnPut = learnPut2, tidyLearn = tidyLearn2, endLearn = endLearn2, sky = sky2, wake = wake2, behind = behind2, oldOnes = oldOnes2, drawHome = drawHome2, dress = dress2;
   "use strict";
   const $ = (i) => document.getElementById(i), E = Engine, esc = (s) => String(s).replace(/[&<>"]/g, (m) => "&#" + m.charCodeAt(0) + ";");
   const LEVELS = [null, "Easy", "Medium", "Hard", "Expert"], KIND = { s: "Sudoku", c: "Calcudoku", x: "Crossing sums", k: "Sudoku with sums", m: "More or less", t: "Towers" };
@@ -12065,7 +12087,7 @@ const Sound = /* @__PURE__ */ (function() {
       [...t.querySelectorAll(".isle")].forEach((el, i) => el.classList.toggle("done", sum(p2.isle[i], v) === p2.isle[i].k));
       return `<div class="board plug b demo" style="--c:${c}px;--n:${p2.N};--m:${p2.M};--z:${z0()}" aria-hidden="true">${t.innerHTML.replace(/<button/g, "<div").replace(/<\/button>/g, "</div>")}</div>`;
     }
-    let hold = null, held = null;
+    let hold = null, held2 = null;
     const reach = (a, b) => a && b && a !== b && a.e.find((e) => (e.a === b || e.b === b) && free(e)) || null;
     function near(e) {
       const r = $("board").getBoundingClientRect(), x = (e.clientX - r.left) * p.N / r.width - 0.5, y = (e.clientY - r.top) * p.M / r.height - 0.5;
@@ -12079,7 +12101,7 @@ const Sound = /* @__PURE__ */ (function() {
         const way = Math.abs(dy) > Math.abs(dx) ? 1 : 0, s = way ? dy : dx;
         return a.e.find((e) => e.way === way && (s > 0 ? e.a === a : e.b === a) && free(e)) || null;
       }
-      for (const L of held ? [held.e, p.E] : [p.E]) {
+      for (const L of held2 ? [held2.e, p.E] : [p.E]) {
         if (best) break;
         for (const e of L) {
           if (!free(e)) continue;
@@ -12103,7 +12125,7 @@ const Sound = /* @__PURE__ */ (function() {
       return d === 3 ? 1 : d >= top ? 0 : d + 1;
     }
     function put3(i) {
-      held = null;
+      held2 = null;
       const e = p.E[i], to = next(i);
       if (!free(e) && to !== 3) {
         Sound.play("away");
@@ -12129,7 +12151,7 @@ const Sound = /* @__PURE__ */ (function() {
     function build3(q, board, pad) {
       board.innerHTML = html(q);
       was = [];
-      hold = held = null;
+      hold = held2 = null;
       pad.innerHTML = `<button class="key" data-t="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="4.500" cy="12" r="3"/><circle cx="19.500" cy="12" r="3"/><path d="M7.500 12H16.500"/></svg>Bridge</button><button class="key" data-t="3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><path d="M7 7L17 17M17 7L7 17"/></svg>No bridge</button>`;
       const pickTool = (t) => {
         tool = t;
@@ -12153,9 +12175,9 @@ const Sound = /* @__PURE__ */ (function() {
         } catch (z) {
         }
         hold.ok = there(x, y);
-        const w = a && reach(held, a);
-        if (w) light3(w, held, true);
-        else light3(hold.e, a || held, hold.ok);
+        const w = a && reach(held2, a);
+        if (w) light3(w, held2, true);
+        else light3(hold.e, a || held2, hold.ok);
       };
       board.onpointermove = (e) => {
         if (!hold || e.pointerId !== hold.id) return;
@@ -12164,7 +12186,7 @@ const Sound = /* @__PURE__ */ (function() {
         if (hold.from && hold.far < 0.3) return;
         hold.e = n;
         hold.ok = there(x, y);
-        if (n !== o || k !== hold.ok) light3(n, hold.from || held, hold.ok);
+        if (n !== o || k !== hold.ok) light3(n, hold.from || held2, hold.ok);
       };
       board.onpointerup = (e) => {
         if (!hold || e.pointerId !== hold.id) return;
@@ -12173,16 +12195,16 @@ const Sound = /* @__PURE__ */ (function() {
         light3();
         touched = Date.now();
         if (n) return put3(n.i);
-        if (!tap) return light3(null, held);
-        const w = reach(held, a);
+        if (!tap) return light3(null, held2);
+        const w = reach(held2, a);
         if (w) return put3(w.i);
-        held = held === a ? null : a;
-        Sound.play(held ? "jot" : "away");
-        light3(null, held);
+        held2 = held2 === a ? null : a;
+        Sound.play(held2 ? "jot" : "away");
+        light3(null, held2);
       };
       board.onpointercancel = () => {
         hold = null;
-        light3(null, held);
+        light3(null, held2);
       };
       board.onclick = (e) => {
         if (p.kind === "b" && Date.now() - touched < 700 && e.detail) e.stopPropagation();
@@ -12200,8 +12222,8 @@ const Sound = /* @__PURE__ */ (function() {
         el.className = "isle" + (!S.set.help ? "" : s === a.k ? " done" : s > a.k ? " off" : "") + (H && H.isles.includes(a) ? " look" : "");
       });
       was = v.slice();
-      if (H || won2) held = null;
-      else if (held) light3(null, held);
+      if (H || won2) held2 = null;
+      else if (held2) light3(null, held2);
     }
     const turn3 = (text, r) => {
       const [h, body] = text.split("|"), W = +h.slice(1), C = [];
@@ -12282,7 +12304,7 @@ const Sound = /* @__PURE__ */ (function() {
         return how();
       },
       get first() {
-        return `<h2>New to bridges?</h2><p>Join all the islands with bridges. Each number is how many bridges end at that island, with one or two between the same two.</p>${demo(EX, ans(EX), 50)}<p><b>Tap one island, then the next</b>, to build a bridge. Do it again for a second one. Bridges never cross.</p>`;
+        return `<h2>New to bridges?</h2><p>Join all the islands with bridges, so that you could walk from any one to every other. Each number is how many bridges end at that island, with one or two between the same two islands.</p>${demo(EX, ans(EX), 50)}<p><b>Tap one island, then the next</b>, to build a bridge. Do it again for a second one. Bridges go straight across or straight down, and never cross.</p>`;
       },
       parse: parse2,
       left,
@@ -12688,7 +12710,7 @@ const Sound = /* @__PURE__ */ (function() {
         return how();
       },
       get first() {
-        return `<h2>New to stars?</h2><p>Every row, every column and every outlined shape gets the same number of stars, one or two. Stars never touch, not even at the corners.</p>${demo(EX, 40)}<p>Tap a square to put in a star. The game puts pale dots where a star can’t go any more. <b>Dots</b> turns them off, for more of a puzzle.</p>`;
+        return `<h2>New to stars?</h2><p>Every row, every column and every outlined shape gets one star. In the hard and expert puzzles, each gets two. Stars never touch, not even at the corners.</p>${demo(EX, 40)}<p>Tap a square to put in a star. The game puts pale dots where a star can’t go any more. The <b>Dots</b> button turns them off, for more of a puzzle.</p>`;
       },
       parse: parse2,
       left,
@@ -12718,6 +12740,7 @@ const Sound = /* @__PURE__ */ (function() {
   }
   const KEY = "two-number-puzzles:1";
   let S = { set: { look: "auto", size: 1, help: true, dots: true, mark: false, tidy: true, same: true, sound: true, music: true, tuned: 1 }, seed: 0, count: {}, at: {}, games: {}, last: null, read: {}, done: {}, solved: {} }, keeps = true;
+  const begun = (i) => !!(S.games[i] && S.games[i].u.length), goOn = () => Object.keys(S.games).filter(begun).sort((a, b) => (S.games[b].w || 0) - (S.games[a].w || 0))[0] || null;
   const load = () => {
     let t = null;
     try {
@@ -12748,7 +12771,7 @@ const Sound = /* @__PURE__ */ (function() {
       const c = S.count[l] | 0;
       S.solved[l] = c > 0 && c === (S.at[l] | 0) - (S.games[l] ? 1 : 0) ? [...Array(Math.min(c, KEEP))].map((_, i) => c - Math.min(c, KEEP) + i).map((k) => ({ n: k + 1, t: puzzleAt2(l, k), d: "" })) : [];
     }
-    if (!S.games[S.last]) S.last = null;
+    if (!begun(S.last)) S.last = goOn() || (S.games[S.last] ? S.last : null);
     tidyDays2();
   };
   const KEEP = 300, oldRun = (i) => /^r([a-z][1-4])-([1-9]\d{0,5})$/.exec(i), solvedOf = (l) => S.solved[l] || [], solvedOne = (l, n) => solvedOf(l).find((x) => x.n === +n);
@@ -12767,7 +12790,7 @@ const Sound = /* @__PURE__ */ (function() {
   const levOf = (i) => isDay(i) ? (S.games[i] || g || {}).l : oldRun(i) ? oldRun(i)[1] : i, nameOf = (i) => isDay(i) ? "Daily puzzle, " + dayPlan2(i).short : oldRun(i) ? nameOf(oldRun(i)[1]) : KIND[i[0]] + ", " + LEVELS[i[1]].toLowerCase();
   const likeIt = (l) => l[0] === "s" ? LEVELS[l[1]].toLowerCase() + " sudoku" : LEVELS[l[1]].toLowerCase() + " " + KIND.c.toLowerCase();
   const otherDays = () => Object.keys(S.games).filter((i) => isDay(i) && i !== today2() && i !== S.last && S.games[i].u.length).sort().reverse();
-  let id = null, g = null, p = null, sel = -1, look = 0, noting = false, flags = /* @__PURE__ */ new Set(), hint = null, won = false, busy = null, cells = [], fresh = -1, learn = null;
+  let id = null, g = null, p = null, sel = -1, look = 0, noting = false, flags = /* @__PURE__ */ new Set(), hint = null, won = false, busy = null, cells = [], fresh = -1, learn = null, held = false;
   const wrongNow = () => {
     if (p.plug) return p.plug.wrong(p, g.v);
     const w = [];
@@ -13057,7 +13080,7 @@ const Sound = /* @__PURE__ */ (function() {
   const NEW = {
     c: "<h2>New to " + KIND.c.toLowerCase() + "?</h2><p>It’s like sudoku without the boxes. Instead, the numbers in each outlined cage add, subtract, multiply or divide to the number in its corner. A number may come twice in a cage, just not in the same row or column.</p>",
     x: "<h2>New to crossing sums?</h2><p>It’s a crossword made of numbers. Each purple square tells you what the open squares to its right, or below it, add up to. No sum uses a number twice.</p>",
-    k: "<h2>New to sudoku with sums?</h2><p>It’s sudoku with fewer numbers to start from. Instead, the numbers inside each dashed line add up to the small number in its corner, and none of them comes twice there.</p>",
+    k: "<h2>New to sudoku with sums?</h2><p>It’s sudoku with fewer numbers to start from. Instead, the numbers inside each dashed line add up to the small number in its corner, and none of them comes twice there.</p><p>The easy ones use the numbers 1 to 6, in boxes three squares wide and two high.</p>",
     m: "<h2>New to more or less?</h2><p>Every row and column has each number once. The signs between the squares do the rest: the point is toward the smaller number.</p>",
     t: "<h2>New to towers?</h2><p>Every row and column has each number once, and every number is a tower that many floors high. The numbers around the edge say how many towers you’d see from there, because tall ones hide the lower ones behind them.</p>"
   };
@@ -13107,7 +13130,8 @@ const Sound = /* @__PURE__ */ (function() {
       }
       const c = +t.dataset.c;
       if (p.plug) return p.plug.press(c);
-      sel = sel === c ? -1 : c;
+      sel = sel === c && !held ? -1 : c;
+      held = false;
       look = 0;
       draw2();
       return;
