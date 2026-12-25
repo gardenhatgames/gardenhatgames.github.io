@@ -818,7 +818,8 @@ const drawHero=(k,x,y,s,o)=>k==='cow'?standCow(x,y,s,o):drawFriend(k,x,y,s,o);
 // ---------- small things ----------
 const kernel=(x,y,s=1,r=0)=>at(x,y,s,()=>fill('M0 -5 Q6 -4 5 2 Q3 6 0 6 Q-3 6 -5 2 Q-6 -4 0 -5Z','#f5b21c'),r);
 const popped=(x,y,s=1,r=0)=>at(x,y,s,()=>{for(const[a,b,q]of[[-5,2,5.6],[5,3,5.2],[0,-5,6],[1,4,5]])circ(a,b,q+1.1,'#e9cf95');for(const[a,b,q]of[[-5,2,5.6],[5,3,5.2],[0,-5,6],[1,4,5]])circ(a,b,q,'#fffaf0');circ(0,0,2.6,'#ffd873')},r);
-const paperBoat=(P,a=1)=>{ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fillStyle='#fffdf6';ctx.strokeStyle='#b9c6d6';ctx.lineWidth=2.4;ctx.lineJoin='round';ctx.fill();ctx.stroke()};
+// yellow paper
+const paperBoat=(P,a=1)=>{ctx.beginPath();P.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fillStyle='#ffd84a';ctx.strokeStyle='#c98a12';ctx.lineWidth=2.4;ctx.lineJoin='round';ctx.fill();ctx.stroke()};
 const bucket=(up=1)=>at(0,0,1,()=>{if(up>.05){ctx.strokeStyle='#fffdf4';ctx.lineWidth=3.4;ctx.beginPath();ctx.ellipse(0,-44,23,16*up,0,PI,TAU);ctx.stroke()}fill('M-26 -46 H26 L20 0 Q0 5 -20 0Z','#e8483b');fill('M-26 -46 H26 L25 -38 H-25Z','#ff7a6b');star4(0,-20,9,'#ffd84a')});
 const bow=(s,c='#ffd84a',d='#e8a21b')=>at(0,0,s,()=>{for(const q of[-1,1]){ctx.save();ctx.scale(q,1);fill('M0 0 C8 -20 32 -22 32 -6 C32 8 12 8 0 0Z',c);fill('M6 -2 C12 -12 24 -13 24 -6 C24 1 14 3 6 -2Z',d);ctx.restore()}circ(0,-1,6.5,c)});
 const bird=(o={})=>{at(0,0,1,()=>{ // a small round blue bird, looking at us
@@ -844,7 +845,7 @@ function drawGuest(k,p,X){if(p<=.01)return;const s={cat:1.45,pig:1.45,frog:1.6,w
   if(k==='cow')at(0,0,s,()=>{cowBody();for(const q of[-1,1])limb(q*20,-26,q*33,-52+(calm?0:Math.sin(now*8+q)*4),q*34,-32);cowHead(o)});else{drawFriend(k,dx*s,0,s,o);if(k!=='worm'&&k!=='snail')for(const q of[-1,1])armOf(k,q*20*s,-26*s,q*37*s,(-46+(calm?0:Math.sin(now*8+q)*4))*s,q*8,15)}
   at(0,0,s,()=>{const T={cat:-82,pig:-80,frog:-68,worm:-62,snail:-46,cow:-86}[k];ctx.translate(0,T);
     if(k==='pig')for(const[a,b]of[[-9,3],[7,3],[-1,-6]])popped(a,b,.9,a);
-    if(k==='cat')at(0,2,.52,()=>{paperBoat(BOATS[2]);stroke('M-26 -12 L0 18 L26 -12','#d5deea',2.4)},-.06);
+    if(k==='cat')at(0,2,.52,()=>{paperBoat(BOATS[2]);stroke('M-26 -12 L0 18 L26 -12','#e0a020',2.4)},-.06);
     if(k==='frog')bow(.62);if(k==='snail')at(-37,-31,.5,()=>{ctx.scale(1,-1);bucket(0)});
     if(k==='worm'){at(0,-7,1,()=>{circ(-4,0,8,'#e8483b');circ(4,0,8,'#e8483b');stroke('M0 -6 q0 -5 3 -7','#7a4f2e',2.4);ell(7,-12,5,2.8,'#4caf50',-.4)})}
     if(k==='cow')at(1,-6,.72,()=>bird({look:[-.5,0]}))});
@@ -903,9 +904,9 @@ Object.assign(FILM,{
     const f1=smooth(lin(x,.1,.5)),f2=smooth(lin(x,.52,.94)),go=smooth(lin(x,1.06,1.42)),hop=lin(x,1.4,1.66),sail=smooth(lin(x,1.62,2)),end=near(x,2),bob=go>.95?idle(1.8)*2.5:0;
     const P=BOATS[0].map((p,i)=>[0,1].map(d=>lerp(lerp(p[d],BOATS[1][i][d],f1),BOATS[2][i][d],f2))),fold=still?0:Math.sin(lin(x,.1,.94)*PI*2)*.05;
     const X=lerp(lerp(158,262,go),226,sail),Y=lerp(lerp(lerp(196,246,Math.max(f1*.5,f2)),232,go)-Math.sin(go*PI)*26,236,sail)+bob,S=lerp(1,1.5,go),cx=lerp(82,82,go),cyH=262;
-        const boat=()=>at(X,Y,S,()=>{const waterY=(258-Y)/S;ctx.save();if(go>.9){ctx.beginPath();ctx.rect(-120,-120,240,120+16);ctx.clip()}paperBoat(P);if(f1<.98){ctx.globalAlpha=1-f1;for(const q of[-22,-8,6])stroke(`M-40 ${q} H${q===6?10:38}`,'#a9cbea',3);ctx.globalAlpha=1}
-      if(f1>.1&&f2<.9){ctx.globalAlpha=Math.min(f1,1-f2);stroke('M0 -46 V8 M-52 8 H52','#cfd9e6',2.4);ctx.globalAlpha=1}
-      if(f2>.1){ctx.globalAlpha=f2;ctx.fillStyle='#e6edf5';ctx.beginPath();ctx.moveTo(...P[2]);ctx.lineTo(...P[3]);ctx.lineTo(0,2);ctx.closePath();ctx.fill();stroke('M-72 -20 L-27 -12 L0 2 L27 -12 L72 -20 M0 -56 V2','#b9c6d6',2.2);ctx.globalAlpha=1}ctx.restore();
+        const boat=()=>at(X,Y,S,()=>{const waterY=(258-Y)/S;ctx.save();if(go>.9){ctx.beginPath();ctx.rect(-120,-120,240,120+16);ctx.clip()}paperBoat(P);if(f1<.98){ctx.globalAlpha=1-f1;for(const q of[-22,-8,6])stroke(`M-40 ${q} H${q===6?10:38}`,'#eeb22e',3);ctx.globalAlpha=1}
+      if(f1>.1&&f2<.9){ctx.globalAlpha=Math.min(f1,1-f2);stroke('M0 -46 V8 M-52 8 H52','#dfa223',2.4);ctx.globalAlpha=1}
+      if(f2>.1){ctx.globalAlpha=f2;ctx.fillStyle='#f3b92c';ctx.beginPath();ctx.moveTo(...P[2]);ctx.lineTo(...P[3]);ctx.lineTo(0,2);ctx.closePath();ctx.fill();stroke('M-72 -20 L-27 -12 L0 2 L27 -12 L72 -20 M0 -56 V2','#c98a12',2.2);ctx.globalAlpha=1}ctx.restore();
       if(go>.9){const a=seg(go,.9,1);ctx.globalAlpha=a;for(const q of[-1,1])stroke(`M${q*50} 17 q${q*10} 6 ${q*20} 0`,'#fff',3);stroke('M-46 17 q12 6 23 0 q12 -6 23 0 q12 6 23 0 q12 -6 23 0','#d9f3fc',4.5);ctx.globalAlpha=1}},fold+(go>.95?idle(1.8,1)*.025:0));
     // Cat, with a life vest. In the boat Cat sits behind the paper's edge
     const u=smooth(hop),[ax,ay]=arc(cx,cyH,X-52,Y+20,70,u),ex=hop>=1?X-52:ax,ey=hop>=1?Y+20:ay,j=0,s=1.14;

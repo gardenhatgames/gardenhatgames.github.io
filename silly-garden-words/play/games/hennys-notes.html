@@ -1326,7 +1326,8 @@ function makeHennysNotes(env,level=0){
   }
   const letGo=()=>{if(drag){const d=drag;drag=null;if(d.chick)dropChick(d,false);if(d.it&&d.far)put(d.it,d.it.from&&d.it.from.host?d.it.from:null);if(d.c&&d.far)toss(d.c)}G.held=null};
   function tapItem(it){
-    G.idle=0;if(two&&!G.held){if(under2(it))return;if(G.st==='play'&&canLook()&&overLook(it))return lookIn(N().look[1],N().look[0])}const o=G.held;
+    G.idle=0;const sought=two&&G.st==='play'&&canLook()&&N().look[0]==='under'&&N().look[1]===it.id;if(sought)G.held=null;   // the hat that the note names always opens with a tap, also when something else was tapped before (Dec 25)
+    if(two&&!G.held){if(under2(it))return;if(G.st==='play'&&canLook()&&overLook(it))return lookIn(N().look[1],N().look[0])}const o=G.held;
     if(o&&o!==it){const f=isF(it.id)?it:G.items[it.host];if(f&&f!==o&&fits(o.id,'on',f.id)&&!under(f,o.id))return put(o,{host:f.id,rel:'on'});if(it.host==='hen'&&fits(o.id,'on','hen'))return put(o,{host:'hen',rel:'on'});if(PLACE.includes(it.host)){if(!isF(it.id)||isF(o.id))return put(o,three?{host:it.host,rel:it.rel,side:it.side}:{host:it.host,rel:it.rel})}}
     if(o===it){G.held=null;sfx.back();return}
     G.held=it;sfx.lift();if(isF(it.id)){joy(it,.8);after(.05,sfx.giggle)}
