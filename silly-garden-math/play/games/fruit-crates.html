@@ -1346,10 +1346,18 @@ function createFruitCrates(kit,onDone){
     return null;
   }
   function down(id,p){if(!S)return false;const g=grab(p);if(!g)return false;S.press.set(id,{...g,x:p.x,y:p.y,far:false});return true}
+  function pullOff(q,p){ // pulled off the train: the top crate, or the last loose one, comes along with the finger
+    const a=S.cust,w=a.wagon;
+    if(q.off){const c=a.crates[a.crates.length-1];if(!c||c.mv)return;a.crates.pop();if(S.lv>1)stale();else w.changed=true;S.shelf.push(c);c.place='shelf';c.col=null;c.n=0;c.hold={x:p.x,y:p.y};q.c=c}
+    else{const i=w.fruits.findLastIndex(f=>f.loc==='car');if(i<0)return;const f=w.fruits[i],h=S.lv>1?freeSpot(f):f.home;if(!h||h.crate.slots[h.i])return;
+      w.fruits.splice(i,1);if(S.lv<2)w.changed=true;f.n=0;f.home=h;f.from=f.loc='held';f.hold={x:p.x,y:p.y};q.f=f}
+    q.off=q.load=false;q.car=q.drag=true;S.idle=0;sfx.tap();
+  }
   function move(id,p){
     const q=S?.press.get(id);if(!q)return;
     if(q.stream){q.x=p.x;q.y=p.y;return}                        // while they are hopping in, a wobbly finger changes nothing
     if(!q.far&&Math.hypot(p.x-q.x,p.y-q.y)>(q.tray?16:11)*Math.max(1,L.u)){q.far=true;
+      if((q.off||q.load)&&S.lv&&S.phase==='serve')pullOff(q,p);
       if(q.f&&(q.f.loc==='tray'&&S.phase==='pack'||q.f.loc==='crate'&&S.phase==='serve')){const f=q.f;q.drag=true;S.idle=0;if(f.loc==='tray')wake();else{f.home={crate:f.crate,i:f.i};f.crate.slots[f.i]=null}f.from=f.loc;f.loc='held';f.hold={x:p.x,y:p.y};sfx.tap()}
       if(q.c&&S.phase==='serve'&&S.shelf.includes(q.c)&&!q.c.mv){q.drag=true;q.c.hold={x:p.x,y:p.y};sfx.tap()}}
     if(q.drag){const o=q.f||q.c;o.hold={x:p.x,y:p.y-(q.f?20:26)*L.u}}
@@ -1358,9 +1366,10 @@ function createFruitCrates(kit,onDone){
     const q=S?.press.get(id);if(!q)return;S.press.delete(id);if(q.stream)return;const near=Math.hypot(p.x-q.x,p.y-q.y)<44*L.u;
     if(q.drag&&q.f){const f=q.f;if(f.loc!=='held')return;
       if(f.from==='tray'){if(ok&&S.phase==='pack'&&(near||p.y<L.tray.y-CH*.45*L.u))pack(f);else dropIn(f)}
-      else if(ok&&S.phase==='serve'&&(near||(L.wide?p.x<L.x0:p.y<L.gy+40*L.u)))(S.lv?giveCar:give)(f);else giveBack(f);return}
+      else if(ok&&S.phase==='serve'&&(near||(L.wide?p.x<L.x0:p.y<L.gy+40*L.u)))(S.lv?giveCar:give)(f);else{const h=f.home;if(q.car&&h.crate.slots[h.i]){const o=S.lv>1&&S.phase==='serve'&&freeSpot(f);if(!o)return giveCar(f);f.home=o}giveBack(f)}return}
     if(q.drag&&q.c){const c=q.c;c.hold=null;const scene=L.wide?p.x<L.x0:p.y<L.gy;
       if(S.lv&&ok&&S.phase==='serve'&&scene)loadCrate(c);
+      else if(q.car){sfx.back();hopTo(c,'shelf',{h:24})}
       else if(ok&&S.phase==='serve'&&scene){tell(`That's 10! I want ${S.want}.`);S.cust.mood='oops';S.cust.moodT=1.8;sfx.hmm();hopTo(c,'shelf',{h:30})}
       else if(ok&&S.phase==='serve')openCrate(c);else hopTo(c,'shelf',{h:20});if(!c.mv)hopTo(c,'shelf',{h:20});return}
     if(!ok||q.far&&!near)return;
