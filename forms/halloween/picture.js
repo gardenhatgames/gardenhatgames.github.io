@@ -61,5 +61,5 @@ dt{font-size:1.5rem;color:#5b4d68}dd{font-weight:700;font-size:1.9rem;overflow-w
 .mist,.only{display:none}#end{min-height:calc(100vh - var(--bar))}
 `+FL.WMOVE+`
 @media(prefers-reduced-motion:no-preference){.move .tick{transform:scale(.2);transition:transform .35s cubic-bezier(.3,1.5,.5,1)}.move .done .tick{transform:none}}`,
-open:(root,api)=>FL.scene(root,api,{page,count:n=>n?`${n} left to answer`:'All answered'})};
+line:true,open:(root,api)=>FL.scene(root,api,{page,fluid:1,one:1,count:n=>n?`${n} left to answer`:'All answered'})};
 }

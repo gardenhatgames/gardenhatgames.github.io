@@ -90,12 +90,12 @@ function rows(ob,wide,side,loose,seed=0){const n=ob.length,W=wide?95:34,best=[..
 
 /* ---------- the page. T.title is the thing the form's name stands on, T.heroes what each new page starts with
    (340 wide, feet at 510), T.scene draws everything behind the questions ---------- */
-FL.picture=(T,K)=>(pg,{wide,k,n,A:ans,title,nav,empty})=>{
+FL.picture=(T,K)=>(pg,{wide,z:Z=1,line,k,n,A:ans,title,nav,empty})=>{
  const W=wide?100:36,O=100-W/2,sx=x=>px((x+O)*10),sy=y=>px(y*10),seed=k*13+(K.start||0)*7+5,R=i=>rnd(i+seed*3.1),cat=T.things(FL.kit(K,wide,T),K,wide);
  const ob=choose(pg.its,cat,seed,K.bias),flip=k%2==1,TT=T.title,I=wide?0:1;
  // the top: the title, and this page's building
  const mw=TT.w[I],mh=TT.h?TT.h[I]:mw,[fw,fh]=TT.room,ts=FL.fit(title,K.J,TT.max[I],3,mw*fw,mh*fh,TT.lh)||3,tl=lines(title,K.J,ts,mw*fw)*ts*TT.lh,mx=TT.x?.[I]??(wide?(flip?93-mw:7):(TT.px??2)),my=TT.y?.[I]??3,hk=(k+(K.start||0))%T.heroes.length,[hw,hero]=T.heroes[hk],hs=wide?1:.62,hx=wide?(flip?6:56):36-hw*.062-1.4,hb=T.hb?.[I]??(wide?60:41);
- const loose=T.loose??0,rs=rows(ob,wide,wide&&!T.nonear?47:0,loose,seed);let y=hb;const land=[{y:hb-1,ob:[]}],GP=T.gaps||[7,5,4];
+ const loose=T.loose??0,lay=wide&&T.fluid?FL.place(ob,{z:Z,R,seed,flip,hb,title:my+mh,hero:[hx,hx+hw/10],one:K.one,line,nonear:T.nonear,gaps:T.gaps||[7,5.4],rooms:T.rooms}):0,rs=lay?[]:rows(ob,wide,wide&&!T.nonear?47:0,loose,seed);let y=lay?lay.y:hb;const land=lay?lay.land:[{y:hb-1,ob:[]}],GP=T.gaps||[7,5,4];
  rs.forEach((r,i)=>{const cs=r.cs,m=cs.length,hc=cs.map(c=>c.reduce((a,o)=>a+o.h+o.up,0)+UP*(c.length-1)),wc=cs.map(c=>Math.max(...c.map(o=>o.w))),big=Math.max(...hc);
   // loose: some stand further back, so the feet of a row are never on one line
   const back=cs.map((c,j)=>!loose||m<2||!wide?0:(j+i+k)%2?Math.min(3.5+R(i*9+j)*4.5,Math.max(3.5,big+4-hc[j])):hc[j]<big*.7?Math.min(8,(big-hc[j])*.45):0),lowest=Math.min(...back);back.forEach((_,j)=>back[j]=(back[j]-lowest)*loose);
@@ -104,18 +104,18 @@ FL.picture=(T,K)=>(pg,{wide,k,n,A:ans,title,nav,empty})=>{
   let L0=2.5,R0=W-2.5;if(!wide){L0=0;R0=W}if(r.near){if(flip)L0=W-49;else R0=49}
   const free=R0-L0-tw,g=[...Array(m+1)].map((_,j)=>(j&&j<m?1:.45)*(.6+R(i*5+j)*.8));if(m==1&&wide&&!r.near){const a=[.16,.8,.42][(i+k)%3];g[0]=a;g[1]=1-a}const s=g.reduce((a,x)=>a+x);let x=L0+free*g[0]/s;const mn=wide?3.5:0,xs=[];
   cs.forEach((c,j)=>{xs.push(x);x+=wc[j]+Math.max(mn,free*g[j+1]/s)});const over=m>1?xs[m-1]+wc[m-1]-R0:0;if(over>0)xs.forEach((_,j)=>xs[j]-=over*(j+1)/m);
-  const ro=[];cs.forEach((c,j)=>{let f=b-back[j];[...c].reverse().forEach((o,z)=>{const slack=wc[j]-o.w;o.x=wide?xs[j]+(c.length>1?slack*(z?R(i*3+j):1-R(i*3+j)):0):(36-o.w)/2+(o.w<30?[-1,1][(i+k)%2]*(36-o.w)*.22:0);
+  const ro=[];cs.forEach((c,j)=>{let f=b-back[j];[...c].reverse().forEach((o,z)=>{const slack=wc[j]-o.w;o.x=wide?xs[j]+(c.length>1?slack*(z?R(i*3+j):1-R(i*3+j)):0):(36-o.w)/2+(o.w<30&&!(line&&K.one)?[-1,1][(i+k)%2]*(36-o.w)*.22:0);
    o.y=f-o.h+(loose||m<2?0:((R(i*9+j)-.5)*3+(o.h<H*.6?-1.5:0)));f=o.y-o.up-UP});ro.push(...c)});
   land.push({y:b,ob:ro,H,near:r.near,rise:Math.max(...ro.map(o=>b-o.y-o.h))});y=b});
  // snap: a style drawn on one grid (big pixels) keeps every thing on it
- if(T.snap)for(const o of ob){o.x=Math.round(o.x/T.snap)*T.snap;o.y=Math.round(o.y/T.snap)*T.snap}
- const last=y+(wide?25:22);land.push({y:last,ob:[],end:1});const h=last+(wide?5:9),E0=last,sb=wide?48:3;
+ if(T.snap&&!lay)for(const o of ob){o.x=Math.round(o.x/T.snap)*T.snap;o.y=Math.round(o.y/T.snap)*T.snap}
+ const ze=FL.ze(wide,Z),last=y+(wide?25+15.5*(ze/Z-1):22);land.push({y:last,ob:[],end:1});const h=last+(wide?5:9),E0=last,sb=wide?48:3;
  // room between the things of one row, at least w wide: from, to
  const free=(l,w)=>{const s=[...l.ob].sort((a,b)=>a.x-b.x),r=[];let a=wide?-6:-30;for(const o of[...s,{x:wide?W+6:66,w:0}]){if(o.x-a>=w)r.push([a,o.x]);a=Math.max(a,o.x+o.w)}return r};
  const c={T,K,wide,k,n,W,O,sx,sy,seed,R,flip,hk,hw,hero,hs,hx,hb,land,h,E0,free,heroArt:()=>G(sx(hx),sy(hb)-510*hs,hs,flip&&wide?`<g transform="translate(${hw} 0) scale(-1 1)">${hero(K)}</g>`:hero(K))},s=T.scene(c);
- const html=ob.map(o=>{const r=o.html(ans);return`<div class="q o ${o.id} ${r.cls||''}" data-p="${o.it.id}" style="${at(o.x,o.y,o.w,o.h)}"><svg viewBox="0 0 ${px(o.w*10)} ${px(o.h*10)}" aria-hidden="true">${r.art}</svg>${r.lit?`<svg class="lit lamp" viewBox="0 0 ${px(o.w*10)} ${px(o.h*10)}" aria-hidden="true">${r.lit}</svg>`:''}<div class="body" style="${r.st||''}">${r.body}</div><span class="tick"${o.tick?` style="right:${o.tick[0]}rem;top:${o.tick[1]}rem"`:''}></span></div>`}).join('');
- const moon=`<div id="moon" style="left:${mx}rem;top:${my}rem;width:${mw}rem;height:${mh}rem"><svg viewBox="0 0 ${TT.box||'300 300'}" aria-hidden="true">${TT.art(K,k)}</svg><h1 tabindex="-1" style="font-size:${ts}rem;top:${px(mh*TT.mid-tl/2)}rem">${esc(title)}</h1><p id="how" style="top:${px(mh*TT.mid+tl/2+(wide?.7:0))}rem">${empty?'Your questions will show up in the picture as you add them.':n>1?`Page ${k+1} of ${n}`:K.how}</p></div>`;
- return`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${T.defs}</defs></svg><div id="scene" style="--h:${px(h)}rem;--hz:${px(s.hz/10)}rem;${s.sky.map((x,i)=>`--s${i}:${x}`).join(';')}"><svg id="world" viewBox="0 0 2000 ${px(h*10)}" style="height:${px(h)}rem" aria-hidden="true"><defs>${s.defs||''}</defs>${s.art}</svg><i class="mist" style="top:calc(var(--hz) - 9rem)"></i><div class="in">${moon}${wide&&s.frame?`<svg id="frame" viewBox="0 0 2000 1000" aria-hidden="true">${s.frame}</svg>`:''}${html}${nav?K.end({x:sb,y:E0-15.5,wide,k,n,W}):''}</div></div>`};
+ const html=ob.map(o=>{const r=o.html(ans),p=FL.spot(o,Z);return`<div class="q o ${o.id} ${r.cls||''}" data-p="${o.it.id}" style="${p.at}"><svg viewBox="${p.box}" aria-hidden="true">${r.art}</svg>${r.lit?`<svg class="lit lamp" viewBox="${p.box}" aria-hidden="true">${r.lit}</svg>`:''}<div class="body" style="${r.st||''}">${r.body}</div><span class="tick"${o.tick?` style="right:${o.tick[0]}rem;top:${o.tick[1]}rem"`:''}></span></div>`}).join('');
+ const moon=`<div id="moon" style="left:${mx}rem;top:${my}rem;width:${mw}rem;height:${mh}rem"><svg viewBox="0 0 ${TT.box||'300 300'}" aria-hidden="true">${TT.art(K,k)}</svg><h1 tabindex="-1" style="font-size:${ts}rem;top:${px(mh*TT.mid-tl/2)}rem">${esc(title)}</h1><p id="how" style="top:${px(mh*TT.mid+tl/2+(wide?.7:0))}rem${FL.howsize(Z)}">${empty?'Your questions will show up in the picture as you add them.':n>1?`Page ${k+1} of ${n}`:K.how}</p></div>`;
+ return`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${T.defs}</defs></svg><div id="scene" style="--h:${px(h*Z)}rem;--hz:${px(s.hz/10*Z)}rem;${s.sky.map((x,i)=>`--s${i}:${x}`).join(';')}"><svg id="world" viewBox="0 0 2000 ${px(h*10)}" style="${FL.big(Z,h)}" aria-hidden="true"><defs>${s.defs||''}</defs>${s.art}</svg><i class="mist" style="top:calc(var(--hz) - 9rem)"></i><div class="in"${Z==1?'':` style="width:${px(100*Z)}rem"`}>${FL.zoom(Z,moon)}${wide&&s.frame?`<svg id="frame" viewBox="0 0 2000 1000" style="${FL.big(Z,100)}" aria-hidden="true">${s.frame}</svg>`:''}${html}${nav?FL.foot(K.end,{wide,k,n,W},sb,E0-15.5,Z,ze,K.form?12:14):''}</div></div>`};
 
 /* ---------- one kind of land: rolling ground, each stretch overlapping the one before it, with a path coming down.
    o: zones (names, in order); col(z) four colours from the crest down; step(z), far(z,x,i) what stands along the crest; farop;

@@ -15,7 +15,7 @@ const S={title:'',qs:[]};let A={},page=0,done=false,rid='',ver=0,L=null,lev='rel
 const str=(x,n=2000)=>typeof x=='string'?x.slice(0,n):'';
 function take(f){S.title=str(f.title,300);
  S.qs=(Array.isArray(f.qs)?f.qs:[]).filter(q=>q&&/^q\d+$/.test(q.id)&&Object.hasOwn(FL.KINDS,q.k)&&str(q.t)).slice(0,300).map(q=>({id:q.id,t:str(q.t),k:q.k,c:(Array.isArray(q.c)?q.c:[]).map(c=>str(c)),lo:str(q.lo,200),hi:str(q.hi,200),pg:!!q.pg,f:q.f&&str(q.f.t)?{on:q.f.on|0,t:str(q.f.t)}:null}));
- tp=/^[a-z][a-z0-9-]{1,24}$/.test(f.tp)?f.tp:'halloween' /* every template is a folder with its own theme.js */;lev=LV.includes(f.lev)?f.lev:'relaxed';if(tp!='halloween'&&LV.indexOf(lev)>2)lev='first';mo=!!f.mo;return S.qs.length>0}
+ tp=/^[a-z][a-z0-9-]{1,24}$/.test(f.tp)?f.tp:'halloween' /* every template is a folder with its own theme.js */;lev=LV.includes(f.lev)?f.lev:'relaxed';if(tp!='halloween'&&LV.indexOf(lev)>2)lev='first';mo=!!f.mo;S.ln=!!f.ln;return S.qs.length>0}
 const get=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.async=false;e.onload=ok;e.onerror=()=>{e.remove();no(Error(src))};document.head.append(e)});
 const css=href=>{const l=document.createElement('link');l.rel='stylesheet';l.href=href;document.head.append(l);return new Promise(r=>{l.onload=l.onerror=r;setTimeout(r,2500)})};
 const G='https://fonts.googleapis.com/css2?',FIG='family=Figtree:wght@400;600;700';
@@ -28,7 +28,7 @@ async function dress(){const h=tp=='halloween',w=h?{relaxed:['relaxed'],picture:
  return h?FL.levels[lev]:t.levels[lev]||t.levels.first}
 
 const api={live:true,get S(){return S},get A(){return A},get title(){return S.title.trim()||'Untitled form'},get items(){return FL.items(S)},get page(){return page},get done(){return done},
- get w(){return stage.clientWidth||innerWidth},get h(){return stage.clientHeight||innerHeight},get move(){return mo&&!FL.calm()},
+ get w(){return stage.clientWidth||innerWidth},get h(){return stage.clientHeight||innerHeight},get move(){return mo&&!FL.calm()},get line(){return!!S.ln},
  turn(p,end){if(end){api.send().then(ok=>{if(ok){done=true;page=0;L.draw();top()}});return}page=p;done=false;L.draw();keep();top()},
  stay(p){page=p},say(){},edit(){},fresh(){rid=number()},
  again(){A={};rid=number();done=false;page=0;L.draw();top()},send};

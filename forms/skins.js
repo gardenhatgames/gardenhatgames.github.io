@@ -6,6 +6,7 @@ const BASE=`h1,h2,p,fieldset,dl,dd,legend{margin:0;padding:0;border:0;font-weigh
 #scene{position:relative;overflow:hidden;height:var(--h);background:linear-gradient(var(--s0) 0,var(--s1) calc(var(--hz)*.3),var(--s2) calc(var(--hz)*.62),var(--s3) calc(var(--hz)*.84),var(--s4) var(--hz))}
 #world,#frame{position:absolute;top:0;left:50%;width:200rem;margin-left:-100rem;display:block;pointer-events:none;overflow:visible}#frame{height:100rem}
 .in{position:absolute;left:0;right:0;top:0;width:36rem;height:100%;margin:0 auto}.wide .in{width:100rem}
+.zoom{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
 #moon{position:absolute}#moon svg,.o>svg,.c>svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;display:block}
 h1{position:absolute;left:8%;right:8%;text-align:center;color:var(--title,var(--ink));font:var(--ft);line-height:var(--lh,.95);overflow-wrap:break-word}h1:focus,h2:focus{outline:0}
 #how{position:absolute;left:10%;right:10%;text-align:center;color:var(--sub,var(--ink));line-height:1.25}
@@ -81,8 +82,8 @@ FL.formSkin=T=>{const F=T.fonts.form,J=T.fonts.title;
   else h=(it.par?'<span class="after"></span>':'')+`<label class="t" for="a-${it.id}">${esc(it.t)}</label>`+(it.k=='long'?FL.pen(it,A,6,'class="w ta"'):FL.pen(it,A,0,'class="w"'));
   return`<div class="f" style="--q:${n.s}rem;--b:${n.b}rem">${h}</div>`}
  const end=({x,y,wide,k,n})=>`<div id="post" style="left:${x-(wide?2:0)}rem;top:${y+1}rem"><svg viewBox="0 0 240 145" aria-hidden="true">${T.post(240,145)}</svg>${k?'<button class="btn alt" type="button" data-n="back">Back</button>':''}<button class="btn" type="button" data-n="${k<n-1?'next':'end'}">${k<n-1?'Next':'Submit'}</button></div><div id="left"><span id="n" role="status"></span><button type="button" id="find">Show me</button></div>`;
- const K={form:true,Q:F,B:F,J,S:[2,1.85,1.7],C:[1.75,1.6,1.45],lh:1.2,es:1.5,ns:1.9,how:'Fill it in, in any order.',need,face,end,start:T.start?.[0]??0,bias:T.bias?.form},page=FL.picture(T,K);
- return{fonts:[F,T.fonts.form2||F,J],css:vars({ff:F.replace('{}','1.6rem/1.3'),...T.vars,...T.varsForm})+BASE+`
+ const K={form:true,Q:F,B:F,J,S:[2,1.85,1.7],C:[1.75,1.6,1.45],lh:1.2,es:1.5,ns:1.9,how:'Fill it in, in any order.',need,face,end,one:!!T.fluid,start:T.start?.[0]??0,bias:T.bias?.form},page=FL.picture(T,K);
+ return{line:!!T.fluid,fonts:[F,T.fonts.form2||F,J],css:vars({ff:F.replace('{}','1.6rem/1.3'),...T.vars,...T.varsForm})+BASE+`
 :host{color-scheme:light}#root{background:var(--page);color:var(--ink);font:var(--ff);font-weight:500;min-height:100%}
 :focus-visible{outline:.35rem solid var(--acc);outline-offset:.2rem;box-shadow:0 0 0 .75rem var(--ink)}h1:focus,h2:focus{box-shadow:none}
 #how{font-size:1.55rem;font-weight:700}
@@ -111,7 +112,7 @@ label:has(input:focus-visible){outline:.35rem solid var(--acc);outline-offset:.1
 #left button{border:0;border-radius:2.4rem;background:var(--ink);color:#fff;font-weight:700;min-height:4.4rem;padding:0 1.6rem}.typing #left{display:none}
 dt{font-size:1.5rem}dd{font-weight:700;font-size:1.9rem}dd.no{font-weight:500;font-size:1.7rem}#end dl button{font-weight:700}.go .alt{background:none;box-shadow:none}
 `+MOVE+(T.css||'')+(T.cssForm||'')+(T.move||'')+`@media(prefers-reduced-motion:no-preference){.move .tick{transform:scale(.2);transition:transform .35s cubic-bezier(.3,1.5,.5,1)}.move .done .tick{transform:none}}`+STILL,
- open:(root,api)=>{FL.shade('shade-'+T.id,T.defs);return FL.scene(root,api,{page,count:n=>n?`${n} left to answer`:'All answered'})}}};
+ open:(root,api)=>{FL.shade('shade-'+T.id,T.defs);return FL.scene(root,api,{page,fluid:T.fluid,one:K.one,count:n=>n?`${n} left to answer`:'All answered'})}}};
 
 /* ---------- Picture first ---------- */
 FL.firstSkin=T=>{const J=T.fonts.ask||T.fonts.title,B=T.fonts.hand,qs=T.sizes||[3,2.7,2.4],lh=T.qlh||1.05;
@@ -149,9 +150,10 @@ FL.firstSkin=T=>{const J=T.fonts.ask||T.fonts.title,B=T.fonts.hand,qs=T.sizes||[
 #sign{width:13rem;color:var(--ink)}#n{position:absolute;left:0;top:1.1rem;width:100%;text-align:center;font-size:1.9rem;line-height:1}#sign button{position:absolute;left:0;width:100%;border:0;background:none;padding:0;font-size:2rem;line-height:1}#find{top:4.6rem;height:4.4rem}#bk{top:8.4rem;height:3.6rem}
 #end p{font-size:1.8rem}dt{font-size:1.7rem}dd{font-size:2.2rem}#end button{min-height:4.6rem;padding:0 1.6rem;border:.2rem solid var(--ink);border-radius:.8rem;background:none;font-size:1.9rem}
 `+MOVE+(T.css||'')+(T.cssFirst||'')+(T.move||'')+STILL,
- open:(root,api)=>{FL.shade('shade-'+T.id,T.defs);return FL.scene(root,api,{max:11.8,page,count:n=>n?`${n} left`:'All done'})}}};
+ open:(root,api)=>{FL.shade('shade-'+T.id,T.defs);return FL.scene(root,api,{max:11.8,page,fluid:T.fluid,count:n=>n?`${n} left`:'All done'})}}};
 
 // a template: its pictures become the two levels, next to its own relaxed form
 FL.themes??={};
-FL.template=T=>{FL.themes[T.id]={name:T.name,fontcss:T.fontcss,sample:T.sample,every:T.every,levels:{relaxed:FL.relaxed(T.relaxed),picture:FL.formSkin(T),first:FL.firstSkin(T)}}};
+FL.template=T=>{T.fluid??=1; // the picture fills any window; fluid:0 in a template keeps the older layout
+ FL.themes[T.id]={name:T.name,fontcss:T.fontcss,sample:T.sample,every:T.every,levels:{relaxed:FL.relaxed(T.relaxed),picture:FL.formSkin(T),first:FL.firstSkin(T)}}};
 }

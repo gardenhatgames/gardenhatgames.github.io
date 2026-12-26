@@ -178,7 +178,7 @@ const pic='<defs>'+defs+'</defs>'+E(300,90,170,170,u('halo'))+E(300,90,44,44,'#f
 const relaxed={pic,props:[G(50,100,.9,pot(0,1,1)),G(52,100,1.05,SNAIL),G(50,100,.78,T0.suns(1).replace(/^<ellipse[^>]*>/,'')),G(56,100,1.3,BIRD)],sky:'linear-gradient(to top,#fdf3c8 34px,#d6eff2 110px,#a6daf0 190px,#8fd0ee 230px)',ti:'#24401f',font:"400 {} Chicle",a:'#4f8f4a',b:'#2c5f4a',fi:'#ffffff',fb:'#cfe8b8',ac:'#ffd34a',ai:'#2b3a22'};
 
 const q=(k,t,o={})=>({t,k,...o}),c=(k,t,...c)=>({t,k,c});
-FL.template({id:'garden',name:'Garden',fontcss:'family=Chicle&family=Delius&family=Nunito:wght@500;700;800',fonts:{title:'400 {} Chicle',ask:'400 {} Chicle',hand:'400 {} Delius',form:'700 {} Nunito',form2:'500 {} Nunito'},defs,board,things,heroes,scene,title,loose:1,sizes:[2.9,2.6,2.35],qlh:1.06,choice:[2.05,1.9,1.75],
+FL.template({id:'garden',name:'Garden',fontcss:'family=Chicle&family=Delius&family=Nunito:wght@500;700;800',fonts:{title:'400 {} Chicle',ask:'400 {} Chicle',hand:'400 {} Delius',form:'700 {} Nunito',form2:'500 {} Nunito'},defs,board,things,heroes,scene,title,loose:1,fluid:1,sizes:[2.9,2.6,2.35],qlh:1.06,choice:[2.05,1.9,1.75],
  vars:{ft:"400 5rem/1 Chicle",ink:INK,title:'#2f5a2a',sub:'#46613a',acc:'#ffc83d',accd:'#c98a1c',light:'#fffdf0',lightsh:'#1f2e1c',page:'#5b9f4b',endbg:'linear-gradient(#8fd0ee,#fdf3c8 60%,#7dbb54)',mute:'#5d6b50',look:'#fff3a8ee'},
  varsForm:{plate:'#fffdf0',box:'#fff',on:'#ffe48a',panel:'linear-gradient(#fffaf0,#f3e6c8)',pt:'1.1rem'},
  varsFirst:{rule:'#a89a70',tick:'#d0402f',lrule:'#9db3a4',ltick:'#ffd34a',plate:'#fbf3dc',sendc:'#2b3a22',page:'#557640'},

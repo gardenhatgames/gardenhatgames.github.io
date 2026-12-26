@@ -50,5 +50,5 @@ dt{font-size:1.7rem;color:#6a5148}dd{font-size:2.3rem;overflow-wrap:anywhere;whi
 
 #end{min-height:calc(100vh - var(--bar))}.mist,.only{display:none}
 `+FL.WMOVE+``,
-open:(root,api)=>FL.scene(root,api,{max:11.8,page,count:n=>n?`${n} left`:'All done'})};
+open:(root,api)=>FL.scene(root,api,{max:11.8,page,fluid:1,count:n=>n?`${n} left`:'All done'})};
 }

@@ -452,7 +452,7 @@ const relaxed={pic,props:[G(50,100,.88,man(0,0)),G(50,100,.88,man(5,2)),G(50,100
 .nav button{border-radius:4px;font:400 22px/1 Federo;letter-spacing:.02em}.head h2{letter-spacing:.01em}dl{background:#fffaf0;color:${INK};padding:4px 22px 22px;border-top:5px solid #d8a342;border-bottom:5px solid #d8a342}@media(prefers-reduced-motion:no-preference){.move .bob{--s:7s}}`};
 
 const q=(k,t,o={})=>({t,k,...o}),c=(k,t,...c)=>({t,k,c});
-FL.template({id:'tower',name:'Skyscraper',fontcss:'family=Federo&family=Coming+Soon&family=Jost:wght@500;700',fonts:{title:'400 {} Federo',ask:'400 {} Federo',hand:'500 {} Jost',form:'700 {} Jost',form2:'500 {} Jost'},defs,board,things,heroes,scene,title,loose:1,nonear:1,gaps:[9,8.600,8.200],hb:[51,43],start:[1,0],sizes:[2.5,2.25,2],qlh:1.1,choice:[2,1.85,1.7],
+FL.template({id:'tower',name:'Skyscraper',fontcss:'family=Federo&family=Coming+Soon&family=Jost:wght@500;700',fonts:{title:'400 {} Federo',ask:'400 {} Federo',hand:'500 {} Jost',form:'700 {} Jost',form2:'500 {} Jost'},defs,board,things,heroes,scene,title,loose:1,rooms:1,nonear:1,gaps:[9,8.600,8.200],hb:[51,43],start:[1,0],sizes:[2.5,2.25,2],qlh:1.1,choice:[2,1.85,1.7],
  vars:{ft:'400 5rem/1 Federo',ink:INK,title:'#1d3566',sub:'#7a3b32',acc:'#ffcf45',accd:'#96652a',light:'#fff8e6',lightsh:'#0f1a38',mute:'#5d6580',look:'#fff3a8ee',lh:1},
  varsForm:{page:'#e6dccb',endbg:'linear-gradient(#8accec,#fbe6be 60%,#e6dccb)',plate:'#fffaf0',box:'#fff',on:'#ffe77a',panel:'linear-gradient(#fffcf2,#f3e5c3)',pt:'2.9rem',r:'.4rem',cr:'.3rem'},
  varsFirst:{page:'#33386a',endbg:'linear-gradient(#1a2759,#70508c 60%,#cf7276)',rule:'#b9a672',tick:'#d8452f',lrule:'#9db3d8',ltick:ON,plate:'#fff8e6',plateon:'#ffe35c',plr:'.25rem',sendc:INK,sendy:'3.7rem'},

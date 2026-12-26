@@ -275,22 +275,22 @@ const NIGHTS=K=>K.form?[['#143c52','#2a6b74','#6fa98a','#e8c46a','#f6dc9a'],['#3
  :[['#06131c','#0c2b38','#1d5358','#6b8f6c','#e0a24e'],['#120a24','#2a1746','#5a2c62','#a8546a','#f0a45c'],['#050f24','#0d2850','#24507c','#5f8fa6','#d8cf8e'],['#160c12','#3a1722','#75302f','#b95d38','#f2b255']];
 const mix=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,'0')).join('');
 
-FL.world=(K)=>(pg,{wide,k,n,A:ans,title,nav,empty})=>{
+FL.world=(K)=>(pg,{wide,z:ZZ=1,line,k,n,A:ans,title,nav,empty})=>{
  const W=wide?100:36,O=100-W/2,sx=x=>px((x+O)*10),sy=y=>px(y*10),sky=NIGHTS(K)[k%4],seed=k*13+(K.start||0)*7+5,R=i=>rnd(i+seed*3.1),cat=catalog(K,wide);
  const ob=choose(pg.its,cat,seed,K.bias),flip=k%2==1;
  // the top: the moon with the title, and this page's building
  const mw=wide?30:23,ts=FL.fit(title,K.J,wide?8.4:6.6,3,mw*.84,mw*.45,.86)||3,tl=lines(title,K.J,ts,mw*.84)*ts*.86,mx=wide?(flip?63:7):2,my=wide?3:3,hk=(k+(K.start||0))%4,[hw,hero]=HERO[hk],hs=wide?1:.62,hx=wide?(flip?6:56):36-hw*.062-1.4,hb=wide?60:41;
- const rs=rows(ob,wide,0,wide?47:0);let base=hb,y=hb,html='',seedy=1;const land=[{y:hb-1,ob:[]}];
+ const lay=wide&&ZZ?FL.place(ob,{z:ZZ,R,seed,flip,hb,title:my+mw,hero:[hx,hx+hw/10],one:K.form,line}):0,rs=lay?[]:rows(ob,wide,0,0);let base=hb,y=lay?lay.y:hb,html='',seedy=1;const land=lay?lay.land:[{y:hb-1,ob:[]}];
  rs.forEach((r,i)=>{const H=Math.max(...r.ob.map(o=>o.h+o.up)),tw=r.ob.reduce((a,o)=>a+o.w,0);let b=r.near?Math.max(hb+4,my+mw+3+H):y+(i?5:wide?7:4)+H;
   // spread along the row, a little unevenly, so nothing lines up like a table
   let L0=2.5,R0=W-2.5;if(!wide){L0=0;R0=W}if(r.near){if(flip)L0=W-49;else R0=49}
   const free=R0-L0-tw,m=r.ob.length,g=[...Array(m+1)].map((_,j)=>(j&&j<m?1:.45)*(.6+R(i*5+j)*.8));if(m==1&&wide&&!r.near){const a=[.16,.8,.42][(i+k)%3];g[0]=a;g[1]=1-a}const s=g.reduce((a,x)=>a+x);let x=L0+free*g[0]/s;const mn=wide?3.5:0;
-  r.ob.forEach((o,j)=>{o.x=wide?x:(36-o.w)/2+(o.w<30?[-1,1][(i+k)%2]*(36-o.w)*.22:0);x+=o.w+Math.max(mn,free*g[j+1]/s);o.y=b-o.h+(m>1?(R(i*9+j)-.5)*3+(o.h<H*.6?-1.5:0):0)});
+  r.ob.forEach((o,j)=>{o.x=wide?x:(36-o.w)/2+(o.w<30&&!(line&&K.form)?[-1,1][(i+k)%2]*(36-o.w)*.22:0);x+=o.w+Math.max(mn,free*g[j+1]/s);o.y=b-o.h+(m>1?(R(i*9+j)-.5)*3+(o.h<H*.6?-1.5:0):0)});
   if(m>1){const over=r.ob.at(-1).x+r.ob.at(-1).w-R0;if(over>0)r.ob.forEach((o,j)=>o.x-=over*(j+1)/m)}
   land.push({y:b,ob:r.ob,H,near:r.near});y=b});
- const last=y+(wide?25:22);land.push({y:last,ob:[],end:1});const h=last+(wide?5:9);
+ const ze=FL.ze(wide,ZZ),last=y+(wide?25+15.5*(ze/ZZ-1):22);land.push({y:last,ob:[],end:1});const h=last+(wide?5:9);
  // the land: each stretch overlaps the one before it
- const Z=ZONES.map((_,i)=>ZONES[(i+k*2+(K.start||0)*2)%6]),zone=i=>Z[Math.min(i,99)%6===0&&i?0:(wide?i:Math.ceil(i/1.6))%6],lift=l=>l.end?10:l.ob.length?Math.min(cl(l.H*.42,8,17),Math.max(2,l.y-hb-(l.near?3:1))):9;
+ const Z=ZONES.map((_,i)=>ZONES[(i+k*2+(K.start||0)*2)%6]),zone=i=>Z[Math.min(i,99)%6===0&&i?0:(wide?i:Math.ceil(i/1.6))%6],lift=l=>l.end?10:l.ob.length?Math.min(Math.max(cl(l.H*.42,8,17),Math.min(30,(l.rise||0)+4.5)),Math.max(2,l.y-hb-(l.near?3:1))):9;
  const ridge=i=>{const l=land[i],a=l.y-lift(l),p=R(i*3)*6,q=R(i*3+1)*6;return x=>a+Math.sin(x/19+p)*1.7+Math.sin(x/8.3+q)*.55},feet=(o)=>o.y+o.h;
  let g=[],S='';const road=[wide?hx+(hk==3?16.6:hk==2?24:hk==1?22:10.4)*hs:hx+6.4];
  const free=(l,w)=>{const s=[...l.ob].sort((a,b)=>a.x-b.x),r=[];let a=wide?-6:-30;for(const o of[...s,{x:wide?W+6:66,w:0}]){if(o.x-a>=w)r.push([a,o.x]);a=Math.max(a,o.x+o.w)}return r};
@@ -322,9 +322,9 @@ FL.world=(K)=>(pg,{wide,k,n,A:ans,title,nav,empty})=>{
  const stars=many(K.form?60:150,i=>E(i*367%2000,(i*i*31+i*97)%(sy(hb)*.8),1+i%3*.7,1+i%3*.7,'#fdf0cb',`opacity="${.4+i%4*.18}"${i%9?'':` class="tw" style="animation-delay:${-i*.31}s"`}`))+[[640,150,260],[1330,90,300],[260,120,240],[1720,190,320]].map(([x,y,w])=>P(`M${x-w} ${y}Q${x-w*.4} ${y-26} ${x} ${y-10}Q${x+w*.5} ${y-30} ${x+w} ${y}Q${x+w*.4} ${y+8} ${x} ${y+5}Q${x-w*.5} ${y+14} ${x-w} ${y}Z`,sky[2],'opacity=".5" class="cloud"')).join('');
  const hz=sy(ridge(0)(20)),farH=P(`M0 ${hz+60}V${hz-60}Q180 ${hz-150} 380 ${hz-70}T800 ${hz-90}Q1000 ${hz-160} 1200 ${hz-84}T1620 ${hz-100}T2000 ${hz-64}V${hz+60}Z`,mix(sky[3],sky[1],.45))+many(46,i=>G(12+i*44+i*37%19,hz+10-i*13%22,.32+i*7%5*.05,D.fir(1,mix(sky[2],'#0c2428',.35),mix(sky[2],'#0c2428',.5)).replace(/<ellipse[^>]*>/,'')));
  const tree=wide?`<g transform="translate(${flip?1545:455} -100) scale(${flip?-1.05:1.05} .9)">${ART.tree[0]}</g>`:'';
- html=ob.map(o=>{const r=o.html(ans);return`<div class="q o ${o.id} ${r.cls||''}" data-p="${o.it.id}" style="${at(o.x,o.y,o.w,o.h)}"><svg viewBox="0 0 ${px(o.w*10)} ${px(o.h*10)}" aria-hidden="true">${r.art}</svg>${r.lit?`<svg class="lit lamp" viewBox="0 0 ${px(o.w*10)} ${px(o.h*10)}" aria-hidden="true">${r.lit}</svg>`:''}<div class="body" style="${r.st||''}">${r.body}</div><span class="tick"></span></div>`}).join('');
- const moon=`<div id="moon" style="left:${mx}rem;top:${my}rem;width:${mw}rem;height:${mw}rem"><svg viewBox="0 0 300 300" aria-hidden="true">${ART.moon[0]}${K.form?'<circle cx="150" cy="150" r="148" fill="#ff9d2e" opacity=".2"/>':''}</svg><h1 tabindex="-1" style="font-size:${ts}rem;top:${px(mw*.4-tl/2)}rem">${esc(title)}</h1><p id="how" style="top:${px(mw*.4+tl/2+.7)}rem">${empty?'Your questions will show up in the picture as you add them.':n>1?`Page ${k+1} of ${n}`:K.how}</p></div>`;
- return`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${DEFS}</defs></svg><div id="scene" style="--h:${px(h)}rem;--hz:${px(hz/10)}rem;${sky.map((x,i)=>`--s${i}:${x}`).join(';')}"><svg id="world" viewBox="0 0 2000 ${px(h*10)}" style="height:${px(h)}rem" aria-hidden="true"><defs>${g.join('')}</defs>${stars}${farH}${mist(700,hz,400,50)+mist(1300,hz,400,50)}${S}</svg><i class="mist" style="top:calc(var(--hz) - 9rem)"></i><div class="in">${moon}${wide?`<svg id="frame" viewBox="0 0 2000 1000" aria-hidden="true">${tree}</svg>`:''}${html}${nav?K.end({x:sb,y:E0-15.5,wide,k,n,W}):''}</div></div>`};
+ html=ob.map(o=>{const r=o.html(ans),p=FL.spot(o,ZZ);return`<div class="q o ${o.id} ${r.cls||''}" data-p="${o.it.id}" style="${p.at}"><svg viewBox="${p.box}" aria-hidden="true">${r.art}</svg>${r.lit?`<svg class="lit lamp" viewBox="${p.box}" aria-hidden="true">${r.lit}</svg>`:''}<div class="body" style="${r.st||''}">${r.body}</div><span class="tick"></span></div>`}).join('');
+ const moon=`<div id="moon" style="left:${mx}rem;top:${my}rem;width:${mw}rem;height:${mw}rem"><svg viewBox="0 0 300 300" aria-hidden="true">${ART.moon[0]}${K.form?'<circle cx="150" cy="150" r="148" fill="#ff9d2e" opacity=".2"/>':''}</svg><h1 tabindex="-1" style="font-size:${ts}rem;top:${px(mw*.4-tl/2)}rem">${esc(title)}</h1><p id="how" style="top:${px(mw*.4+tl/2+.7)}rem${FL.howsize(ZZ)}">${empty?'Your questions will show up in the picture as you add them.':n>1?`Page ${k+1} of ${n}`:K.how}</p></div>`;
+ return`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${DEFS}</defs></svg><div id="scene" style="--h:${px(h*ZZ)}rem;--hz:${px(hz/10*ZZ)}rem;${sky.map((x,i)=>`--s${i}:${x}`).join(';')}"><svg id="world" viewBox="0 0 2000 ${px(h*10)}" style="${FL.big(ZZ,h)}" aria-hidden="true"><defs>${g.join('')}</defs>${stars}${farH}${mist(700,hz,400,50)+mist(1300,hz,400,50)}${S}</svg><i class="mist" style="top:calc(var(--hz) - 9rem)"></i><div class="in"${ZZ==1?'':` style="width:${px(100*ZZ)}rem"`}>${FL.zoom(ZZ,moon)}${wide?`<svg id="frame" viewBox="0 0 2000 1000" style="${FL.big(ZZ,100)}" aria-hidden="true">${tree}</svg>`:''}${html}${nav?FL.foot(K.end,{wide,k,n,W},sb,E0-15.5,ZZ,ze,K.form?12:14):''}</div></div>`};
 if(!document.getElementById('world-defs'))document.body.insertAdjacentHTML('beforeend',`<svg id="world-defs" width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${DEFS}</defs></svg>`); // some browsers look for the shadings here
 FL.sendArt=ART.send[0];FL.signArt=(rows)=>shadow(66,148,52)+P('M58 0H74L76 148H56Z','url(#wood)')+P('M68 0H74L76 148H69Z','#4d2d17')+rows.map(([y,h,r])=>plank(4,y,122,h,r)).join('')+tuft(50,150,1)+tuft(82,150,.8);
 FL.postArt=(w,h)=>shadow(w/2,h,w*.45)+leg(w*.18,40,h)+leg(w*.82,40,h)+board(0,0,w,86,1);
@@ -332,7 +332,7 @@ FL.postArt=(w,h)=>shadow(w/2,h,w*.45)+leg(w*.18,40,h)+leg(w*.82,40,h)+board(0,0,
 FL.WCSS=`h1,h2,p,fieldset,dl,dd,legend{margin:0;padding:0;border:0;font-weight:inherit;min-width:0}button,label{cursor:pointer;touch-action:manipulation}
 #scene{position:relative;overflow:hidden;height:var(--h);background:linear-gradient(var(--s0) 0,var(--s1) calc(var(--hz)*.3),var(--s2) calc(var(--hz)*.62),var(--s3) calc(var(--hz)*.84),var(--s4) var(--hz))}
 #world,#frame{position:absolute;top:0;left:50%;width:200rem;margin-left:-100rem;display:block;pointer-events:none;overflow:visible}#frame{height:100rem}
-.in{position:absolute;left:0;right:0;top:0;width:36rem;height:100%;margin:0 auto}.wide .in{width:100rem}
+.in{position:absolute;left:0;right:0;top:0;width:36rem;height:100%;margin:0 auto}.wide .in{width:100rem}.zoom{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
 #moon{position:absolute}#moon svg,.o>svg,.c>svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;display:block}
 h1{position:absolute;left:8%;right:8%;text-align:center;color:#17303a;font:400 8rem/.86 "Jolly Lodger",Georgia,serif;letter-spacing:.01em;overflow-wrap:break-word}h1:focus,h2:focus{outline:0}
 .o,.c{position:absolute;display:block}.body{position:relative;height:100%}.o{transition:opacity .4s}.asleep{visibility:hidden;opacity:0}fieldset{position:static}
