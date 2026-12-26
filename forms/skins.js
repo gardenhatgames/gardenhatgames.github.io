@@ -83,7 +83,7 @@ FL.formSkin=T=>{const F=T.fonts.form,J=T.fonts.title;
   return`<div class="f" style="--q:${n.s}rem;--b:${n.b}rem">${h}</div>`}
  const end=({x,y,wide,k,n})=>`<div id="post" style="left:${x-(wide?2:0)}rem;top:${y+1}rem"><svg viewBox="0 0 240 145" aria-hidden="true">${T.post(240,145)}</svg>${k?'<button class="btn alt" type="button" data-n="back">Back</button>':''}<button class="btn" type="button" data-n="${k<n-1?'next':'end'}">${k<n-1?'Next':'Submit'}</button></div><div id="left"><span id="n" role="status"></span><button type="button" id="find">Show me</button></div>`;
  const K={form:true,Q:F,B:F,J,S:[2,1.85,1.7],C:[1.75,1.6,1.45],lh:1.2,es:1.5,ns:1.9,how:'Fill it in, in any order.',need,face,end,one:!!T.fluid,start:T.start?.[0]??0,bias:T.bias?.form},page=FL.picture(T,K);
- return{line:!!T.fluid,fonts:[F,T.fonts.form2||F,J],css:vars({ff:F.replace('{}','1.6rem/1.3'),...T.vars,...T.varsForm})+BASE+`
+ return{line:!!T.fluid&&!T.rooms,fonts:[F,T.fonts.form2||F,J],css:vars({ff:F.replace('{}','1.6rem/1.3'),...T.vars,...T.varsForm})+BASE+`
 :host{color-scheme:light}#root{background:var(--page);color:var(--ink);font:var(--ff);font-weight:500;min-height:100%}
 :focus-visible{outline:.35rem solid var(--acc);outline-offset:.2rem;box-shadow:0 0 0 .75rem var(--ink)}h1:focus,h2:focus{box-shadow:none}
 #how{font-size:1.55rem;font-weight:700}

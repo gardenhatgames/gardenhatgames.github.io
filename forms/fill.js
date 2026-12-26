@@ -13,7 +13,7 @@ const ask=(h,p,yes,no)=>new Promise(r=>tell(h,p,[[yes,()=>r(true)],[no,()=>r(fal
 /* ---------- the form, checked before any of it is used ---------- */
 const S={title:'',qs:[]};let A={},page=0,done=false,rid='',ver=0,L=null,lev='relaxed',tp='halloween',root=null,box=null,mo=false,sending=false;
 const str=(x,n=2000)=>typeof x=='string'?x.slice(0,n):'';
-function take(f){S.title=str(f.title,300);
+let last=null;function take(f){S.res=f.res===true;S.title=str(f.title,300);
  S.qs=(Array.isArray(f.qs)?f.qs:[]).filter(q=>q&&/^q\d+$/.test(q.id)&&Object.hasOwn(FL.KINDS,q.k)&&str(q.t)).slice(0,300).map(q=>({id:q.id,t:str(q.t),k:q.k,c:(Array.isArray(q.c)?q.c:[]).map(c=>str(c)),lo:str(q.lo,200),hi:str(q.hi,200),pg:!!q.pg,f:q.f&&str(q.f.t)?{on:q.f.on|0,t:str(q.f.t)}:null}));
  tp=/^[a-z][a-z0-9-]{1,24}$/.test(f.tp)?f.tp:'halloween' /* every template is a folder with its own theme.js */;lev=LV.includes(f.lev)?f.lev:'relaxed';if(tp!='halloween'&&LV.indexOf(lev)>2)lev='first';mo=!!f.mo;S.ln=!!f.ln;return S.qs.length>0}
 const get=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.async=false;e.onload=ok;e.onerror=()=>{e.remove();no(Error(src))};document.head.append(e)});
@@ -22,6 +22,7 @@ const G='https://fonts.googleapis.com/css2?',FIG='family=Figtree:wght@400;600;70
 // only what this template and this kind of form need
 async function dress(){const h=tp=='halloween',w=h?{relaxed:['relaxed'],picture:['world','picture'],first:['world','first'],flaps:['flaps'],street:['street']}[lev].map(x=>'halloween/'+x+'.js'):[tp+'/theme.js'];
  const shared=h&&(lev=='relaxed'||lev=='street'||lev=='flaps')?[]:h?['scene.js']:['scene.js','pictures.js','skins.js','relaxed.js'];
+ if(S.res)shared.push('results.js'),h&&lev!='relaxed'&&w.push('halloween/relaxed.js'); // the charts at the end
  if(h)css(G+'family=Caveat+Brush&'+FIG+'&family=Grandstander:wght@500;600;700&family=Grenze+Gotisch:wght@700&family=Jolly+Lodger&family=Londrina+Solid:wght@400&family=Patrick+Hand&display=swap');else css(G+FIG+'&display=swap');
  await Promise.all([...shared,...w].map(get));
  const t=FL.themes?.[tp];if(!h&&t.fontcss)css(G+t.fontcss+'&display=swap').then(fonts);
@@ -29,9 +30,9 @@ async function dress(){const h=tp=='halloween',w=h?{relaxed:['relaxed'],picture:
 
 const api={live:true,get S(){return S},get A(){return A},get title(){return S.title.trim()||'Untitled form'},get items(){return FL.items(S)},get page(){return page},get done(){return done},
  get w(){return stage.clientWidth||innerWidth},get h(){return stage.clientHeight||innerHeight},get move(){return mo&&!FL.calm()},get line(){return!!S.ln},
- turn(p,end){if(end){api.send().then(ok=>{if(ok){done=true;page=0;L.draw();top()}});return}page=p;done=false;L.draw();keep();top()},
+ turn(p,end){if(end){api.send().then(ok=>{if(ok){done=true;page=0;L.draw();top();everyone()}});return}page=p;done=false;L.draw();keep();top()},
  stay(p){page=p},say(){},edit(){},fresh(){rid=number()},
- again(){A={};rid=number();done=false;page=0;L.draw();top()},send};
+ again(){$('all')?.remove();$('peek')?.remove();A={};rid=number();done=false;page=0;L.draw();top()},send};
 const top=()=>{if(!L.tall)scrollTo(0,0);box?.querySelector('[tabindex="-1"]')?.focus({preventScroll:true})};
 let def;
 const fonts=()=>Promise.all((def?.fonts||[]).map(f=>document.fonts?.load(f.replace('{}','20px')))).then(()=>{FL.forget();if(L&&!busyHands())L.draw()},()=>{});
@@ -62,11 +63,20 @@ async function send(){if(sending)return false;sending=true;
   const a={};for(const it of live){const v=out(it);if(v!=='')a[it.id]=v}
   for(;;){keepNow();tell('Sending your answers','Keep this page open for a moment.',[],true);
    const r=await window.formsMail({what:'answer',f:id,r:rid,a,trap:$('trap').value},{say:()=>{$('bp').textContent='This is taking a bit longer than usual. Still trying.'}});
-   if(r.ok){hush();forget();return true}
+   if(r.ok){hush();last={r:rid,a};forget();return true}
    store('localStorage',s=>s.setItem(PRE+id,JSON.stringify({A,page,rid,ver}))); // still here tomorrow, too
    if(r.why=='off'||r.why=='none'){tell('This form is closed','It isn’t taking answers any more, so yours weren’t sent.',[['OK']]);return false}
    if(!await ask('Your answers didn’t go through',r.why=='offline'?'It looks like you’re offline. Everything you wrote is still here.':'Everything you wrote is still here. Please try again in a moment.','Try again','Go back'))return false}
  }finally{sending=false}}
+
+/* ---------- what everyone said: only when the form's switch is on ---------- */
+async function everyone(){if(!S.res||!last||!FL.results)return;const{r:me,a}=last,r=await window.formsMail({what:'charts',f:id,r:me},{tries:2});if(!r.ok||!done||last.r!=me||r.n&&!r.c)return;
+ $('all')?.remove();$('peek')?.remove();const el=document.createElement('section');el.id='all';
+ if(!r.n){el.className='few';el.textContent=`The charts show up here once ${r.from|0} people have answered.`;stage.after(el);return}
+ if(tp=='halloween')(FL.themes??={}).halloween??={levels:{relaxed:FL.levels.relaxed}};
+ stage.after(el);FL.results(el,{form:{...S,tp},n:r.n,c:r.c,mine:a,title:'What everyone said'});
+ const b=document.createElement('button');b.id='peek';b.type='button';b.textContent='See what everyone said';b.onclick=()=>{el.scrollIntoView({behavior:FL.calm()?'auto':'smooth'});b.remove()};stage.after(b);
+ if(window.IntersectionObserver)new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){b.remove();o.disconnect()}},{threshold:.2}).observe(el)}
 
 /* ---------- opening it ---------- */
 async function start(){

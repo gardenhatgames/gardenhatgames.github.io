@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Results</title>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17171a);--ink:light-dark(#1b1b1f,#f4f3f1);--mute:light-dark(#5c5b60,#b3b1b6)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+main{max-width:560px;margin:0 auto;padding:clamp(40px,14vh,130px) 22px 60px}
+h1{font-size:34px;line-height:1.12;margin:0;text-wrap:balance;outline:0}
+p{margin:10px 0 0;color:var(--mute);text-wrap:pretty}
+[hidden]{display:none!important}
+button{min-height:52px;padding:0 26px;margin-top:22px;border-radius:26px;border:0;background:var(--ink);color:var(--bg);font:inherit;font-weight:700;cursor:pointer}
+:focus-visible{outline:3px solid #6c4cd6;outline-offset:2px}
+</style>
+</head>
+<body>
+<main id="wait"><h1 id="h" tabindex="-1" role="status">Getting the answers</h1><p id="p">This takes a few seconds.</p><button id="again" type="button" hidden>Try again</button></main>
+<div id="out"></div>
+<script src="box.js"></script>
+<script src="send.js"></script>
+<script src="core.js"></script>
+<script>
+{
+// The form maker opens this page with a question signed by his key behind the # of the address. It leaves the address at once and stays in this tab only,
+// so a reload brings the newest answers for two hours. After that, Results in the form maker opens it again.
+const $=i=>document.getElementById(i),KEEP='gh-results',show=(h,p)=>{$('h').textContent=h;$('p').textContent=p};
+const get=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.async=false;e.onload=ok;e.onerror=()=>{e.remove();no(Error(src))};document.head.append(e)});
+async function unpack(s){const b=Uint8Array.from(atob(s.slice(1).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+ return JSON.parse(s[0]=='z'?await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():new TextDecoder().decode(b))}
+let pass=location.hash.slice(1);try{if(pass)sessionStorage.setItem(KEEP,pass);else pass=sessionStorage.getItem(KEEP)||''}catch{}
+if(location.hash)history.replaceState(null,'',location.pathname);
+const WHY={bad:['Your Google script needs an update','In the form maker, press Share, then “Update the script”.'],late:['Open the results again','Press Results in your form maker.'],
+ key:['This form maker isn’t connected','In the form maker, press Share, then “Update the script”.'],none:['This form isn’t in your Sheet','Share it from the form maker first.'],nobox:['Almost there','This page isn’t connected to your Google Sheet yet.']};
+const str=(x,n=2000)=>typeof x=='string'?x.slice(0,n):'';
+// the form is checked before any of it is used
+const clean=f=>({title:str(f.title,300),tp:/^[a-z][a-z0-9-]{1,24}$/.test(f.tp)?f.tp:'halloween',qs:(Array.isArray(f.qs)?f.qs:[]).filter(q=>q&&/^q\d+$/.test(q.id)&&Object.hasOwn(FL.KINDS,q.k)&&str(q.t)).slice(0,300).map(q=>({id:q.id,t:str(q.t),k:q.k,c:(Array.isArray(q.c)?q.c:[]).map(c=>str(c)),lo:str(q.lo,200),hi:str(q.hi,200),pg:!!q.pg,f:q.f&&str(q.f.t)?{on:q.f.on|0,t:str(q.f.t)}:null}))});
+async function go(){$('again').hidden=true;show('Getting the answers','This takes a few seconds.');
+ let d;try{d=await unpack(pass)}catch{show(...WHY.late);return}
+ const r=await window.formsMail({what:'results',body:d.b,sig:d.s},{say:()=>$('p').textContent='Google is a bit slow right now. Still trying.'});
+ if(!r.ok){const w=WHY[r.why];show(...(w||['The answers didn’t load','Check your connection, then try again.']));$('again').hidden=!!w;return}
+ const form=clean(r.form),tp=form.tp,h=tp=='halloween';
+ try{await Promise.all(['scene.js','pictures.js','skins.js','relaxed.js','results.js',h?'halloween/relaxed.js':tp+'/theme.js'].map(get))}catch{show('The page didn’t load','Check your connection, then try again.');$('again').hidden=false;return}
+ if(h)FL.themes.halloween={fontcss:'family=Grenze+Gotisch:wght@700',levels:{relaxed:FL.levels.relaxed}};
+ const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?'+FL.themes[tp].fontcss+'&display=swap';document.head.append(l);
+ const rows=(Array.isArray(r.rows)?r.rows:[]).filter(x=>x&&x.a&&typeof x.a=='object');
+ $('wait').hidden=true;document.title=(form.title.trim()||'Untitled form')+', results';
+ FL.results($('out'),{form,rows,sheet:/^https:\/\/docs\.google\.com\/spreadsheets\//.test(r.sheet)?r.sheet:''})}
+$('again').onclick=go;go();
+}
+</script>
+</body>
+</html>

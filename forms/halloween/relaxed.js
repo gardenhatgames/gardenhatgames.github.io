@@ -36,7 +36,7 @@ function layers(qs){const u=[];for(let i=0;i<qs.length;i++)mini(qs[i])&&qs[i+1]&
 const hill=(x,s)=>.5+.3*Math.sin(x*5+s*2.3)+.18*Math.sin(x*11+s*4.1);
 const ridge=(s,c)=>`<svg class="ridge" viewBox="0 0 100 46" preserveAspectRatio="none" aria-hidden="true"><path d="M0 47${Array.from({length:41},(_,i)=>`L${i*2.5} ${(46-46*hill(i/40,s)).toFixed(1)}`).join('')}L100 47Z" fill="${c}"/></svg>`;
 
-FL.levels.relaxed={fonts:["700 {} 'Grenze Gotisch'",'700 {} Figtree'],
+FL.levels.relaxed={look:{...SC,pic:PIC},fonts:["700 {} 'Grenze Gotisch'",'700 {} Figtree'],
 css:`h2,p,fieldset,dl,dd{margin:0;padding:0;border:0}textarea{resize:none;overflow:hidden;display:block;width:100%}button{border:0;background:none}:focus-visible{outline:3px solid currentColor;outline-offset:2px}.only,.fx{display:none}
 /* the form: every group of questions is a layer of the landscape */
 #form{position:relative;color:var(--fi);background:var(--last);overflow:hidden;min-height:calc(100vh - var(--bar));display:flex;flex-direction:column}
