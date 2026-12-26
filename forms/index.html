@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Form</title>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+:root{color-scheme:light;--bar:0px}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:#1d1332;color:#1b1b1f;font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+[hidden]{display:none!important}
+.trap{position:absolute;left:-9999px}
+#stage{position:relative;overflow:clip;min-height:100vh}
+#stage.tall{height:100vh;height:100dvh;min-height:380px}
+/* px only: the picture levels set the size of 1rem for themselves */
+#cover{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:20px;background:#120c1fb0}
+#cover.plain{background:#1d1332}
+#box{width:100%;max-width:390px;padding:26px 24px 22px;border-radius:22px;background:#fff;text-align:center;outline:0}
+.plain #box.wait{background:none;color:#fff}
+#box h1{margin:0;font-size:22px;line-height:1.25;font-weight:700;text-wrap:balance}
+#box p{margin:8px 0 0;font-size:16px;color:#4d4b55;text-wrap:pretty}.plain #box.wait p{color:#d9d4e6}
+#box div{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}#box div:empty{display:none}
+#box button{min-height:48px;padding:0 22px;border-radius:24px;border:0;background:#1b1b1f;color:#fff;font-weight:700}
+#box button+button{background:none;color:#1b1b1f;box-shadow:inset 0 0 0 2px #1b1b1f}
+#box :focus-visible{outline:3px solid #6c4cd6;outline-offset:2px}
+#box #dots{display:none;gap:9px;margin:0 auto 16px}#box.wait #dots{display:flex}
+#dots i{width:13px;height:13px;border-radius:50%;background:currentColor;animation:hop 1.1s infinite ease-in-out}#dots i:nth-child(2){animation-delay:.15s}#dots i:nth-child(3){animation-delay:.3s}
+@keyframes hop{0%,60%,100%{transform:none;opacity:.45}30%{transform:translateY(-9px);opacity:1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main id="stage"></main>
+<label class="trap" aria-hidden="true">Leave this empty<input id="trap" tabindex="-1" autocomplete="off"></label>
+<div id="cover" class="plain" hidden><section id="box" role="dialog" aria-modal="true" aria-labelledby="bh" tabindex="-1"><div id="dots" aria-hidden="true"><i></i><i></i><i></i></div><h1 id="bh"></h1><p id="bp"></p><div id="bb"></div></section></div>
+<noscript>This form needs JavaScript to open.</noscript>
+<script src="box.js"></script>
+<script src="send.js"></script>
+<script src="core.js"></script>
+<script src="fill.js"></script>
+</body>
+</html>
