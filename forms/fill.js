@@ -36,7 +36,8 @@ const top=()=>{if(!L.tall)scrollTo(0,0);box?.querySelector('[tabindex="-1"]')?.f
 let def;
 const fonts=()=>Promise.all((def?.fonts||[]).map(f=>document.fonts?.load(f.replace('{}','20px')))).then(()=>{FL.forget();if(L&&!busyHands())L.draw()},()=>{});
 const busyHands=()=>box?.activeElement&&/INPUT|TEXTAREA/.test(box.activeElement.tagName); // not while somebody is typing
-function open(){const el=document.createElement('div');stage.replaceChildren(el);stage.classList.toggle('tall',!!def.tall);
+function open(){$('cover').className=''; // from here on the form shows behind the box
+ const el=document.createElement('div');stage.replaceChildren(el);stage.classList.toggle('tall',!!def.tall);
  box=el.attachShadow({mode:'open'});box.innerHTML=`<style>:host{display:block;height:100%}*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}button,input,textarea{font:inherit;color:inherit;margin:0}button{cursor:pointer;touch-action:manipulation}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}${def.css}</style><div id="root"></div>`;
  root=box.getElementById('root');
  root.addEventListener('input',e=>{const el=e.target.closest('[data-i]');if(!el)return;const it=api.items.find(i=>i.id==el.dataset.i);if(!it)return;A[it.id]=FL.answer(el,A,it);L.mark?.(it,el);keep()});
@@ -57,7 +58,7 @@ const out=it=>{const v=A[it.id];if(!FL.has(it,A))return'';if(it.k=='scale')retur
 async function send(){if(sending)return false;sending=true;
  try{const live=api.items.filter(it=>FL.live(it,A)),blank=live.filter(it=>!FL.has(it,A)).length;
   if(blank==live.length){tell('Nothing is filled in yet','',[['OK']]);return false}
-  if(blank&&!await ask(blank==1?'One question is still blank':blank+' questions are still blank','You can go back to them, or send it as it is.','Send it','Go back'))return false;
+  if(blank&&!await ask(blank==1?'One question is still blank':blank+' questions are still blank','You can go back, or send it as it is.','Send it','Go back'))return false;
   const a={};for(const it of live){const v=out(it);if(v!=='')a[it.id]=v}
   for(;;){keepNow();tell('Sending your answers','Keep this page open for a moment.',[],true);
    const r=await window.formsMail({what:'answer',f:id,r:rid,a,trap:$('trap').value},{say:()=>{$('bp').textContent='This is taking a bit longer than usual. Still trying.'}});
