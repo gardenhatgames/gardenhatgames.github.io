@@ -26,6 +26,9 @@ input::-webkit-date-and-time-value{text-align:inherit}
 .nu{display:flex;align-items:center}.nu .w{flex:1 1 auto;width:auto}.nu button{flex:none;width:48px;height:48px;display:grid;place-items:center}.nu button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
 .fo{margin-top:20px}
 .nav{display:flex;flex-wrap:wrap;align-items:center;gap:14px}.nav button{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 30px;font-weight:700;font-size:18px}
+.nos{position:absolute;left:0;top:-3px;width:40px;height:40px}.nos svg{width:40px;height:40px}.nos .f1{opacity:0}.did .nos .f1{opacity:1}.nos .f1,.nos .f0{position:absolute;left:0;top:0}
+.W .q.sp{padding-left:64px}.N .nos{position:relative;top:0;margin-bottom:12px;width:32px;height:32px}.N .nos svg{width:32px;height:32px}
+@media(prefers-reduced-motion:no-preference){.move .nos .f1{transition:opacity .35s,transform .6s cubic-bezier(.3,1.7,.5,1);transform:scale(.4)}.move .did .nos .f1{transform:none}}
 dl>div{overflow-wrap:anywhere}dd{white-space:pre-wrap}
 #form :focus-visible,#form label:has(:focus-visible){outline:3px solid var(--fc,currentColor);outline-offset:3px}#form label :focus-visible,#form h2:focus-visible{outline:0}
 `;
@@ -69,41 +72,47 @@ const EVERY=[
  c('one','What brings you here?','Work','Family','Friends','Learning something','Meeting people','Helping out','Curiosity','The food','Something else'),
  c('one','Which month is best for a trip?','January','February','March','April','May','June','September','October','November','December')];
 
+// the small touch: how it looks before (f0) and after (f1) an answer, 40 by 40
+const spot=(a,b)=>svg('0 0 40 40',a,'f0')+svg('0 0 40 40',b,'f1');
+// how big a question is on the page, for art that is drawn to fit it (a guess where nothing is laid out yet)
+const sizeOf=(e,g)=>({w:Math.round(e.offsetWidth||g.W*(+e.style.getPropertyValue('--w')||12)/12),h:Math.round(e.offsetHeight||{long:400,scale:330,any:370,one:330}[e.className.match(/k-(\w+)/)?.[1]]||280)});
+// draws it again only when the size really changed
+const fitted=(e,g,f)=>{const s=sizeOf(e,g);if(e.fw==s.w&&Math.abs(e.fh-s.h)<7)return;e.fw=s.w;e.fh=s.h;const a=e.querySelector('.art');if(a)a.innerHTML=f(s.w,s.h,+e.style.getPropertyValue('--i'),e)};
 function design(D){
  const lvl=full=>({fonts:D.fonts,css:BASE+D.css+(full?D.full:D.simple)+CALM,open(root,api){
   root.innerHTML='<div id="form"></div>';const f=root.firstChild;let W=0;
   const fit=t=>{t.style.height='auto';if(t.scrollHeight)t.style.height=t.scrollHeight+t.offsetHeight-t.clientHeight+'px'};
-  const wide=()=>{W=f.clientWidth||api.w;f.style.setProperty('--u',W/100+'px');return W>=760?'W':'N'};
+  const wide=()=>{W=f.clientWidth||api.w;f.style.setProperty('--u',W/100+'px');return W>=680?'W':'N'};
   const did=it=>FL.has(it,api.A);
   function answers(it,no){const A=api.A,k=it.k,v=A[it.id],by=`aria-labelledby="t-${it.id}"`;
    if(it.o.length){const m=Math.max(...it.o.map(s=>s.length)),z=m>30?'wordy':m>13||it.o.length>6?'mid':'tiny';
-    return`<div class="opts ${k=='any'?'any':'one'} ${k=='yn'?'yn':''} ${z} n${it.o.length}" role="${k=='any'?'group':'radiogroup'}" ${by} style="--c:${it.o.length}">${it.o.map((s,j)=>`<label class="op${FL.on(it,j,A)?' on':''}" style="--j:${j}"><input ${FL.attrs(it,j,A)}>${D.pip?'<i class="pip"></i>':''}<i class="mk">${D.mk?D.mk(it,j,full):svg('0 0 24 24',k=='any'?`<rect x="2" y="2" width="20" height="20" rx="var(--mr,4)"/><path d="${TICK}"/>`:'<circle cx="12" cy="12" r="10"/><circle class="dot" cx="12" cy="12" r="5"/>')}</i><span class="tx">${esc(s)}</span></label>`).join('')}</div>`}
+    return`<div class="opts ${k=='any'?'any':'one'} ${k=='yn'?'yn':''} ${z} n${it.o.length}" role="${k=='any'?'group':'radiogroup'}" ${by} style="--c:${it.o.length}">${it.o.map((s,j)=>`<label class="op${FL.on(it,j,A)?' on':''}" style="--j:${j}"><input ${FL.attrs(it,j,A)}>${D.pip?'<i class="pip"></i>':''}${D.wash?D.wash(it,j):''}<i class="mk">${D.mk?D.mk(it,j,full):svg('0 0 24 24',k=='any'?`<rect x="2" y="2" width="20" height="20" rx="var(--mr,4)"/><path d="${TICK}"/>`:'<circle cx="12" cy="12" r="10"/><circle class="dot" cx="12" cy="12" r="5"/>')}</i><span class="tx">${esc(s)}</span></label>`).join('')}</div>`}
    if(k=='scale')return`<div class="sc"><div class="rate" role="radiogroup" ${by}>${[1,2,3,4,5].map(j=>`<label class="r${v===j?' on':j<v?' lt':''}" style="--j:${j}"><input ${FL.attrs(it,j,A)}><i class="mk">${D.rk?D.rk(j,full):''}</i><span class="tx">${j}</span></label>`).join('')}</div><div class="ends2"><span>${esc(it.lo)}</span><span>${esc(it.hi)}</span></div></div>`;
    if(k=='long')return FL.pen(it,A,full?D.rows||4:4,'class="w long"');
    if(k=='num')return`<div class="nu"><button type="button" data-st="-1" aria-label="One less">${X('M5 12H19')}</button>${FL.pen(it,A,0,'class="w num"')}<button type="button" data-st="1" aria-label="One more">${X('M5 12H19M12 5V19')}</button></div>`;
    return FL.pen(it,A,0,`class="w ${k=='date'?'date':'txt'}"`)}
-  // short questions can share a row on a wide screen (a design asks for it with pack): the widths are twelfths
-  const small=it=>it.t.length<64&&!it.q.f&&(/short|num|date|yn|scale/.test(it.k)||it.o.length&&it.o.length<6&&Math.max(...it.o.map(s=>s.length))<19);
-  function widths(its){const w=its.map(()=>12);if(!full||!D.pack||W<760)return w;let r=0;for(let i=0;i<its.length;i++)if(small(its[i])&&its[i+1]&&small(its[i+1])){
-    if(W>=1080&&its[i+2]&&small(its[i+2])&&!(its[i+3]&&small(its[i+3]))&&!its.slice(i,i+3).some(x=>x.o.length>3)){w[i]=w[i+1]=w[i+2]=4;i+=2}else{const a=D.pack[r++%D.pack.length];w[i]=a;w[i+1]=12-a;i++}}return w}
+  // one question to a row, always: it is easier to see what to answer
+  const widths=its=>its.map(()=>12);
   function field(c){const{it,fo,no}=c,A=api.A,T=esc(it.t),lab=it.o.length||it.k=='scale'?`<p class="lb" id="t-${it.id}">${T}</p>`:`<label class="lb" for="a-${it.id}">${T}</label>`,l=it.t.length;
-   return`<section class="q k-${it.k} t${l<34?1:l<76?2:l<170?3:4} s${c.w}${did(it)?' did':''} c${c.i%(D.cycle||4)}" data-p="${it.id}" style="--i:${c.i};--w:${c.w}">${D.under?D.under(c,full):''}<div class="qi"><div class="hd">${D.no?`<span class="no" aria-hidden="true">${D.no(no,c,full)}</span>`:''}${lab}</div><div class="an">${answers(it,no)}${fo?`<div class="fo"${FL.live(fo,A)?'':' hidden'}><label class="lb" for="a-${fo.id}">${esc(fo.t)}</label>${FL.pen(fo,A,1,'class="w"')}</div>`:''}</div></div>${D.over?D.over(c,full):''}</section>`}
+   return`<section class="q k-${it.k} t${l<34?1:l<76?2:l<170?3:4} s${c.w}${did(it)?' did':''} c${c.i%(D.cycle||4)}${D.spot&&!full?' sp':''}" data-p="${it.id}" style="--i:${c.i};--w:${c.w}">${D.under?D.under(c,full):''}${D.spot&&!full?`<div class="nos" aria-hidden="true">${D.spot(c)}</div>`:''}<div class="qi">${D.inner&&full?D.inner(c):''}<div class="hd">${D.no?`<span class="no" aria-hidden="true">${D.no(no,c,full)}</span>`:''}${lab}</div><div class="an">${answers(it,no)}${fo?`<div class="fo"${FL.live(fo,A)?'':' hidden'}><label class="lb" for="a-${fo.id}">${esc(fo.t)}</label>${FL.pen(fo,A,1,'class="w"')}</div>`:''}</div></div>${D.over?D.over(c,full):''}</section>`}
   const share=()=>{const its=api.items.filter(it=>!it.par);return its.length?its.filter(did).length/its.length:0};
   function draw(){const all=api.items,ps=FL.pages(all),n=ps.length,done=api.done,page=Math.min(api.page,n-1),A=api.A;api.stay(page);
    const its=done?[]:ps[page].its.filter(it=>!it.par),before=ps.slice(0,page).reduce((s,p)=>s+p.its.filter(i=>!i.par).length,0),z=wide(),ws=widths(its);
    const title=done?api.live?'Thank you!':'All done':api.title,tl=title.length;
    f.className=`${z}${W>=1180?' X':''} ${full?'full':'simple'} ${done?'is-done':''} ${page?'later':''} y${tl<15?1:tl<30?2:tl<60?3:4}`;f.style.setProperty('--t',-performance.now()/1000+'s');f.style.setProperty('--p',done?1:share());f.style.setProperty('--n',its.length||1);
-   const g={full,done,page,n,count:its.length,W,title:esc(title),h2:`<h2 id="fh" tabindex="-1">${esc(title)}</h2>`,sub:done?`<p class="sub">${api.live?'Your answers were sent. Here’s what you wrote.':'Here’s what you wrote. This is a preview, so nothing was sent.'}</p>`:n>1?`<p class="sub">Page ${page+1} of ${n}</p>`:''};
+   const g={full,done,page,n,count:its.length,W,title:esc(title),raw:title,h2:`<h2 id="fh" tabindex="-1">${esc(title)}</h2>`,sub:done?`<p class="sub">${api.live?'Your answers were sent. Here’s what you wrote.':'Here’s what you wrote. This is a preview, so nothing was sent.'}</p>`:n>1?`<p class="sub">Page ${page+1} of ${n}</p>`:''};
    const nav=done?`<div class="nav"><button type="button" class="go" data-n="again">Fill it out again</button>${api.live?'':'<button type="button" class="alt" data-n="edit">Change the questions</button>'}</div>`
     :its.length?`<div class="nav"><button type="button" class="go" data-n="${page<n-1?'next':'end'}">${page<n-1?'Next':'Submit'}</button>${page?'<button type="button" class="alt" data-n="back">Back</button>':''}</div>`:'';
    const said=it=>{const a=FL.text(it,A);return`<div${it.par?' class="sub2"':''}><dt>${esc(it.t)}</dt><dd${a?'':' class="no2"'}>${esc(a)||'Left blank'}</dd></div>`};
    const body=done?`<dl class="done">${all.filter(it=>FL.live(it,A)).map(said).join('')}</dl>`:its.length?its.map((it,i)=>field({it,i,no:before+i+1,n:its.length,w:ws[i],fo:all.find(x=>x.par==it),W,g})).join(''):'<p class="none">Your questions will show up here as you add them.</p>';
-   f.innerHTML=(D.back?D.back(g):'')+`<header class="head">${D.head?D.head(g):g.h2+g.sub}</header><div class="qs">${body}</div><footer class="foot">${D.foot?D.foot(g,nav):nav}</footer>`;
-   f.querySelectorAll('textarea').forEach(fit);D.after?.(f,g,api)}
+   f.innerHTML=(D.back?D.back(g):'')+(D.open&&!full?D.open+D.pane(g):'')+`<header class="head">${D.head?D.head(g):g.h2+g.sub}</header><div class="qs">${body}</div><footer class="foot">${D.foot?D.foot(g,nav):nav}</footer>`+(D.open&&!full?D.shut:'');
+   f.querySelectorAll('textarea').forEach(fit);hid=!f.offsetWidth;D.after?.(f,g,api)}
+  // art that is drawn to fit follows the page: when the form comes into view, when a font arrives, when an answer grows
+  let hid=true;if(window.ResizeObserver)new ResizeObserver(()=>{const w=f.clientWidth;if(!w||!f.firstChild)return;if(hid||w!=W)draw();else D.relay?.(f)}).observe(f);
   f.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.n;
    if(b.dataset.st){const i=b.parentNode.querySelector('input'),v=(parseFloat(i.value)||0)+ +b.dataset.st;i.value=Math.max(0,Math.round(v*100)/100);i.dispatchEvent(new Event('input',{bubbles:true,composed:true}))}
    if(n=='edit')api.edit();if(n=='again')api.again();if(n=='next')api.turn(api.page+1);if(n=='back')api.turn(api.page-1);if(n=='end')api.turn(0,true)});
-  return{draw,size(){const w=f.clientWidth;if(w!=W)draw()},move(m){f.style.setProperty('--t',-performance.now()/1000+'s');root.classList.toggle('move',m)},
+  return{draw,size(){const w=f.clientWidth;if(w&&w!=W)draw()},move(m){f.style.setProperty('--t',-performance.now()/1000+'s');root.classList.toggle('move',m)},
    mark(it,el){const w=el.closest('.q');if(!w)return;const v=api.A[it.id];
     if(el.type=='radio'||el.type=='checkbox')w.querySelectorAll('.op,.r').forEach(l=>{const i=l.firstChild;l.classList.toggle('on',i.checked);if(l.classList.contains('r'))l.classList.toggle('lt',+i.dataset.j<v)});
     if(!it.par)w.classList.toggle('did',did(it));f.style.setProperty('--p',share());
@@ -129,7 +138,7 @@ const tile=(k,[g,a,b],x=0,y=0,c='')=>`<svg x="${x}" y="${y}" width="100" height=
 const wall=(n,m,s=1)=>N(n*m,i=>tile([0,7,3,6,1,4,2,5][(i*s+Math.floor(i/n)*3)%8],CO[(i*3+Math.floor(i/n)*2)%CO.length],(i%n)*100,Math.floor(i/n)*100,'t'+i%4));
 // each question's block: ground, ink, the two colours of its shapes, what a chosen answer looks like
 const BL=[[Y,K,R,K,K,Y],[C,K,B,R,R,K],[B,'#ffffff',P,Y,Y,K],[P,K,R,K,K,P],[C,K,Y,K,B,'#ffffff'],[R,K,Y,C,K,'#ffffff']];
-design({id:'shapes',name:'Bold shapes',fontcss:'family=Archivo+Black&family=Archivo:wght@500;600;700',fonts:["400 {} 'Archivo Black'","600 {} 'Archivo'"],pack:[7,5],cycle:6,
+design({id:'shapes',name:'Bold shapes',fontcss:'family=Archivo+Black&family=Archivo:wght@500;600;700',fonts:["400 {} 'Archivo Black'","600 {} 'Archivo'"],cycle:6,
 sample:{t:'Workshop sign-up',qs:[q('short','What’s your name?'),c('one','Which session?','Morning','Afternoon','Evening'),q('yn','Have you been to one before?',{f:{on:0,t:'What should we do again?'}}),q('scale','How much do you know already?',{lo:'I’m new',hi:'I could teach it'}),c('any','What do you want to work on?','Planning','Speaking to a group','Writing','Working together'),q('num','How many seats do you need?'),q('long','What would make this worth your time?')]},
 css:`#form{--ink:${K};--fc:${B};font-family:Archivo,system-ui,sans-serif;font-weight:500}
 .head h2{font-family:'Archivo Black',Archivo,sans-serif;font-weight:400;line-height:.98;letter-spacing:-.035em}
@@ -150,8 +159,6 @@ simple:`#form{background:${C}}
 .strip svg{width:100%}.head h2,.head .sub,.qs,.foot{max-width:760px;margin-left:auto;margin-right:auto;padding-left:24px;padding-right:24px}
 .head h2{padding-top:38px;font-size:clamp(40px,calc(var(--u)*7.500),68px)}.y3 .head h2{font-size:clamp(34px,calc(var(--u)*5.500),50px)}.y4 .head h2{font-size:clamp(27px,calc(var(--u)*4),36px);line-height:1.08}
 .qs{padding-top:40px;display:grid;gap:42px}
-.nos{position:absolute;left:0;top:-2px;width:40px;height:40px}.nos svg{width:40px;height:40px}.nos .f1{opacity:0}.did .nos .f1{opacity:1}
-.W .q,.N .q{padding-left:64px}.N .q{padding-left:0}.N .nos{position:relative;top:0;margin-bottom:12px;width:30px;height:30px}.N .nos svg{width:30px;height:30px}
 .c0{--on:${R};--oi:${K}}.c1{--on:${B};--oi:#fff}.c2{--on:${Y};--oi:${K}}.c3{--on:${P};--oi:${K}}.c4{--on:${B};--oi:#fff}.c5{--on:${K};--oi:#fff}
 .lb{font-size:22px;margin-bottom:14px}.t4 .lb{font-size:19px;line-height:1.35}.long{min-height:150px}
 .opts{gap:10px}.wordy{display:grid}
@@ -176,9 +183,9 @@ full:`#form{background:${K}}
 .foot{background:${K};color:#fff;--fc:${Y};display:flex;justify-content:center;padding:clamp(60px,calc(var(--u)*7),100px) 20px clamp(80px,calc(var(--u)*9),130px)}.nav{justify-content:center;gap:24px}.go{width:clamp(190px,calc(var(--u)*24),260px);height:clamp(190px,calc(var(--u)*24),260px);border-radius:50%;background:${Y};color:${K};font-size:clamp(29px,calc(var(--u)*3.600),40px)!important;letter-spacing:-.03em;padding:0 14px!important;line-height:1.05}.foot .alt{border:3px solid #fff;min-height:64px}.is-done .go{font-size:26px!important}
 .done{grid-column:span 12;background:${Y};color:${K};display:grid}.W .done{grid-template-columns:1fr 1fr}.done>div{padding:28px calc(var(--u)*5)}.done>div:nth-child(6n+1){background:${Y}}.done>div:nth-child(6n+2){background:${C}}.done>div:nth-child(6n+3){background:${P}}.done>div:nth-child(6n+4){background:${B};color:#fff}.done>div:nth-child(6n+5){background:${C}}.done>div:nth-child(6n){background:${R}}dt{font-weight:700}dd{font-family:'Archivo Black';font-size:clamp(23px,calc(var(--u)*2.700),32px);line-height:1.12;letter-spacing:-.02em;margin-top:5px}
 ${BL.map(([g,k,,,o,i],j)=>`.c${j}{--g:${g};--k:${k};--on:${o};--oi:${i}}`).join('')}.c2 .fo{border-color:${Y}}`,
-head:g=>g.full?`<div class="tt">${g.h2}${g.sub}</div><div class="wl" aria-hidden="true">${g.W<760?svg(g.later||g.done?'0 0 500 100':'0 0 400 200',wall(g.done?5:4,g.done?1:2)):svg(g.done||g.page?'0 0 300 200':'0 0 300 300',wall(3,g.done||g.page?2:3,3))}</div>`:`<div class="strip" aria-hidden="true">${svg(`0 0 ${g.W<760?500:1000} 100`,wall(g.W<760?5:10,1))}</div>${g.h2}${g.sub}`,
-under(c,full){const k=c.i;if(!full){const col=[R,B,Y,P,B,K][k%6],s=['<circle cx="20" cy="20" r="18"/>','<path d="M2 2H38V38H2Z"/>','<path d="M2 38V2A36 36 0 0 1 38 38Z"/>','<path d="M20 3L38 37H2Z"/>','<path d="M2 29A18 18 0 0 1 38 29Z"/>','<path d="M20 2L38 20L20 38L2 20Z"/>'][k%6];return`<div class="nos" aria-hidden="true">${svg('0 0 40 40',`<g fill="none" stroke="${K}" stroke-width="3">${s}</g><g class="f1" fill="${col}" stroke="${K}" stroke-width="3">${s}</g>`)}</div>`}
- const[g,,a,b]=BL[k%6],t=(k*5+3)%8,wide=c.W>=760;const g2=[C,Y,R,Y,B,P][k%6],one=[g2,...[[R,K],[B,R],[Y,K],[B,C],[C,R],[B,K]][k%6]];
+head:g=>g.full?`<div class="tt">${g.h2}${g.sub}</div><div class="wl" aria-hidden="true">${g.W<680?svg(g.later||g.done?'0 0 500 100':'0 0 400 200',wall(g.done?5:4,g.done?1:2)):svg(g.done||g.page?'0 0 300 200':'0 0 300 300',wall(3,g.done||g.page?2:3,3))}</div>`:`<div class="strip" aria-hidden="true">${svg(`0 0 ${g.W<680?500:1000} 100`,wall(g.W<680?5:10,1))}</div>${g.h2}${g.sub}`,
+spot(c){const k=c.i;const col=[R,B,Y,P,B,K][k%6],s=['<circle cx="20" cy="20" r="18"/>','<path d="M2 2H38V38H2Z"/>','<path d="M2 38V2A36 36 0 0 1 38 38Z"/>','<path d="M20 3L38 37H2Z"/>','<path d="M2 29A18 18 0 0 1 38 29Z"/>','<path d="M20 2L38 20L20 38L2 20Z"/>'][k%6];return spot(`<g fill="none" stroke="${K}" stroke-width="3">${s}</g>`,`<g fill="${col}" stroke="${K}" stroke-width="3">${s}</g>`)},
+under(c,full){if(!full)return'';const k=c.i;const[g,,a,b]=BL[k%6],t=(k*5+3)%8,wide=c.W>=680;const g2=[C,Y,R,Y,B,P][k%6],one=[g2,...[[R,K],[B,R],[Y,K],[B,C],[C,R],[B,K]][k%6]];
  const n=c.w==12&&wide?0:wide?4:4;return`<div class="a pic" aria-hidden="true">${n?svg(`0 0 ${n*100} 100`,N(n,i=>tile(t+i*3,[one,[g,a,b],[b,g,a],[a,b,g]][(i+k)%4],i*100,0)),'','preserveAspectRatio="xMidYMid slice"'):svg('0 0 100 100',tile(t,one),'','preserveAspectRatio="xMidYMid slice"')}</div>`},
 after(f){let r=0;f.querySelectorAll('.q.s12').forEach(e=>e.classList.toggle('odd',!!(r++%2)))}});
 
