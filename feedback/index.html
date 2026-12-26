@@ -27,7 +27,7 @@ legend,.q{display:block;padding:0;margin:0 0 10px;font-size:22px;font-weight:600
 .q small,legend small{font-size:16px;font-weight:500;color:var(--soft)}
 .hint{margin:-4px 0 10px;font-size:16px;color:var(--soft)}
 .block{margin-bottom:30px}
-input[type=text],textarea{display:block;width:100%;min-height:54px;padding:12px 16px;border:2px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);font:500 18px/1.4 Fredoka,system-ui,sans-serif}
+input[type=text],input[type=email],textarea{display:block;width:100%;min-height:54px;padding:12px 16px;border:2px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);font:500 18px/1.4 Fredoka,system-ui,sans-serif}
 textarea{min-height:120px;resize:vertical}
 #extra,#before{min-height:84px}
 ::placeholder{color:#6a7d6c;opacity:1}
@@ -73,7 +73,7 @@ textarea{min-height:120px;resize:vertical}
 .trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 #words{margin-top:14px;min-height:180px;text-align:left;font-size:16px}
 .link{margin-top:10px;padding:10px 12px;border:0;background:none;color:var(--green);font:600 17px/1.4 Fredoka,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-input:focus-visible+span,.add:focus-within,button:focus-visible,input[type=text]:focus-visible,textarea:focus-visible{outline:4px solid #ffcf3a;outline-offset:2px}
+input:focus-visible+span,.add:focus-within,button:focus-visible,input[type=text]:focus-visible,input[type=email]:focus-visible,textarea:focus-visible{outline:4px solid #ffcf3a;outline-offset:2px}
 .add:focus-within:not(:has(:focus-visible)){outline:0}
 @media(min-width:600px){.games{grid-template-columns:repeat(4,minmax(0,1fr))}.shots{grid-template-columns:repeat(4,minmax(0,1fr))}h1{font-size:52px}}
 @media(prefers-reduced-motion:reduce){.big:active{transform:none}}
@@ -85,7 +85,7 @@ input:focus-visible+span,.add:focus-within,button:focus-visible,input[type=text]
 <div class="hello"><h1>How did testing go?</h1><p>For grown-ups trying out Garden Hat Games. Answer what you like and skip the rest.</p></div>
 </header>
 <main>
-<form id="form" autocomplete="off">
+<form id="form" autocomplete="off" novalidate>
 <fieldset><legend>Which game did you play?</legend>
 <div class="games pick">
 <label class="g1"><input type="radio" name="game" id="g1" value="Silly Garden Math"><span>Silly Garden Math</span></label>
@@ -136,13 +136,17 @@ input:focus-visible+span,.add:focus-within,button:focus-visible,input[type=text]
 <div class="block"><label class="q" for="name">Your first name <small>Optional</small></label>
 <input type="text" id="name" maxlength="40"></div>
 
+<div class="block"><label class="q" for="email">Your email, if you’d like a reply <small>Optional</small></label>
+<input type="email" id="email" maxlength="120" autocomplete="email" autocapitalize="none" spellcheck="false" aria-describedby="mailhint">
+<p class="hint" id="mailhint" role="status" style="margin:10px 0 0"></p></div>
+
 <div class="trap" aria-hidden="true"><label>Leave this empty<input type="text" id="trap" tabindex="-1" autocomplete="off"></label></div>
 <div class="end">
 <button class="big" type="submit" id="send">Send my feedback</button>
 <p id="msg" role="status" hidden></p>
 <button class="link" type="button" id="copy">Copy it instead</button>
 <textarea id="words" aria-label="Your feedback, ready to copy" readonly hidden></textarea>
-<p id="how">Your note goes to Garden Hat Games and is kept in a private Google Sheet, along with any screenshots.</p>
+<p id="how">Your note goes to Garden Hat Games and is kept in a private Google Sheet, along with any screenshots and your email if you add it.</p>
 </div>
 </form>
 <div class="done" id="done" hidden>
@@ -157,7 +161,7 @@ input:focus-visible+span,.add:focus-within,button:focus-visible,input[type=text]
 const SEND_TO='https://script.google.com/macros/s/AKfycbxHlvfabbWbIBVH8c6IQx65jBEE816qjqCBcnUEfqTg-eclJ_JerBPvMQwAtNNwztfE/exec';
 // ===========================================================================================================
 const $=i=>document.getElementById(i),form=$('form'),MAX=5,KEY='ghg-feedback-draft';
-const texts=['other','model','what','before','extra','name'],ticks=[...form.querySelectorAll('[type=radio],[type=checkbox]')];
+const texts=['other','model','what','before','extra','name','email'],ticks=[...form.querySelectorAll('[type=radio],[type=checkbox]')];
 let pics=[]; // {file,url}
 
 const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
@@ -179,7 +183,9 @@ put(saved);
 const hot=self.claude&&self.claude.hot;
 if(hot){if(hot.snapshot)hot.snapshot(state);if(hot.ready)hot.ready(d=>{if(d&&d.t)put(d)})}
 
-form.addEventListener('input',e=>{if(e.target.id==='file'||e.target.id==='trap')return;reveal();keep();fresh()});
+form.addEventListener('input',e=>{if(e.target.id==='file'||e.target.id==='trap')return;reveal();keep();fresh();if(e.target.id==='email')$('mailhint').textContent=''});
+// a gentle hint, never a stop
+$('email').onchange=()=>{const v=$('email').value.trim();$('mailhint').textContent=v&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)?'Is this address right? It looks like something is missing.':''};
 
 function draw(){
   $('shots').querySelectorAll('.shot').forEach(e=>e.remove());
@@ -212,7 +218,7 @@ function words(){
   add('What happened, or what I liked',t('what'));
   if($('k1').checked)add('Just before it broke',t('before'));
   add('Anything else',t('extra'));
-  add('From',t('name'));
+  add('From',t('name'));add('Reply to',t('email'));
   if(pics.length)add('Screenshots',pics.length);
   return L.join('\n');
 }
@@ -224,7 +230,7 @@ async function copy(text){
 }
 const attach=()=>pics.length?' Then attach your '+(pics.length>1?pics.length+' screenshots':'screenshot')+' from your photos.':'';
 const some=()=>{
-  if(texts.some(i=>i!=='name'&&i!=='model'&&$(i).value.trim())||pics.length||val('kind').length)return true;
+  if(texts.some(i=>!['name','model','email'].includes(i)&&$(i).value.trim())||pics.length||val('kind').length)return true;
   say('Write a few words or add a screenshot first.');$('what').focus();return false;
 };
 $('copy').onclick=async()=>{
@@ -250,6 +256,11 @@ function working(on){
   busy=on;$('send').setAttribute('aria-disabled',on);$('send').textContent=on?'Sending…':'Send my feedback';
   [...form.children].forEach(e=>{if(!e.classList.contains('end'))e.inert=on});$('copy').hidden=on;
 }
+// the script has no place of its own for the email, so it goes at the end of "Anything else", which the script cuts at 2000 letters
+function extra(){
+  const v=$('extra').value.trim(),m=$('email').value.trim();if(!m)return v;
+  const end='Reply to: '+m;return v?v.slice(0,1999-end.length)+'\n'+end:end;
+}
 form.onsubmit=async e=>{
   e.preventDefault();
   if(busy||!some())return;
@@ -257,7 +268,7 @@ form.onsubmit=async e=>{
   const g=val('game')[0],t=i=>$(i).value.trim(),n=pics.length;
   const note={id:id=id||Date.now().toString(36)+Math.random().toString(36).slice(2,12),trap:$('trap').value,
     name:t('name'),game:g==='Another game'&&t('other')?t('other'):g||'',device:[val('dev')[0],t('model'),val('via')[0]].filter(Boolean).join(', '),
-    kind:val('kind').join(', '),what:t('what'),before:$('k1').checked?t('before'):'',extra:t('extra'),pics:[]};
+    kind:val('kind').join(', '),what:t('what'),before:$('k1').checked?t('before'):'',extra:extra(),pics:[]};
   for(let i=0;i<n;i++){
     try{note.pics.push(await small(pics[i]))}catch(err){
       working(false);say('Screenshot '+(i+1)+' can’t be opened here. Take it out or pick another one, then send again.');return}
@@ -281,10 +292,10 @@ form.onsubmit=async e=>{
 };
 $('again').onclick=()=>{
   // the phone, the way they played and their name stay filled in for the next note
-  const stay=[...texts.filter(i=>i==='model'||i==='name').map(i=>[i,$(i).value])],on=ticks.filter(e=>e.checked&&(e.name==='dev'||e.name==='via'));
+  const stay=[...texts.filter(i=>['model','name','email'].includes(i)).map(i=>[i,$(i).value])],on=ticks.filter(e=>e.checked&&(e.name==='dev'||e.name==='via'));
   pics.forEach(p=>URL.revokeObjectURL(p.url));pics=[];form.reset();
   stay.forEach(([i,v])=>{$(i).value=v});on.forEach(e=>{e.checked=true});
-  reveal();draw();fresh();keep();$('shotmsg').textContent='';$('done').hidden=true;form.hidden=false;
+  reveal();draw();fresh();keep();$('shotmsg').textContent=$('mailhint').textContent='';$('done').hidden=true;form.hidden=false;
   scrollTo(0,0);$('g1').focus({preventScroll:true});
 };
 }
