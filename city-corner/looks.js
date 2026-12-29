@@ -1,0 +1,128 @@
+// More to see, everywhere except The Palms (which has its own in palms.js). `also` adds to something you could already look at:
+// look once and you see the thing, look again and you notice the next detail. Nothing here is a clue, and nothing keeps count.
+(function(root){
+'use strict';
+const W=root.WORLD||require('./kit.js'),{LOOKS,F0,F1,F2,TOWNY,BEEY,KIT:{L:L_}}=W,up=(x,z)=>x>40&&x<152&&z<-78.7&&z>-215,L=(x,y,z,...o)=>up(x,z)?L_(x+W.HX,y,z+W.HZ,...o):L_(x,y,z,...o);
+const also=(x,z,...t)=>{if(up(x,z)){x+=W.HX;z+=W.HZ}const l=LOOKS.reduce((a,b)=>Math.hypot(b.x-x,b.z-z)<Math.hypot(a.x-x,a.z-z)?b:a);if(Math.hypot(l.x-x,l.z-z)>.4)throw Error('nothing to look at near '+x+','+z);l.t=[].concat(l.t,t)};
+const T1=W.N.tw1[1],T2=W.N.y2[1];
+
+/* ---------- the first corner ---------- */
+also(15.2,-9.6,'One box is stuffed so full of post that it won\'t shut. "I. Pell." On top there\'s a seed catalogue, three years running.');
+also(15.2,-12.6,'"Piano lessons, all ages, some patience." The little strips with the number on have all been torn off but one, and the one says "ring twice".','"LOST, one glove, left. Has sentimental fingers."');
+also(8.6,-12.9,'The title\'s been changed four times. "Number Nine." "Not Number Nine." "Untitled." "Nearly."','A pencil, chewed at one end, and a tuning fork inside a teacup.');
+also(4.4,-15.7,'There\'s a list on the wall. "Bread. Milk. Pay Ines (in money)."');
+also(1.2,-13.6,'Under the pillow there\'s a bus ticket, folded small, from before he lived here.');
+also(8.3,-15.9,'In the newest one there\'s a man at a window with his hands up, about to play. He hasn\'t noticed he\'s been painted.');
+L(5.2,F1,-10.2,['Half a loaf, a jar of cherries and a stack of exercise books. "Slower," it says in one. "Slower still." And then a star.','A letter from a pupil. "I played it for my gran and she didn\'t say anything for ages."'],1.3);
+L(.8,F1,-11.5,['Music, mostly, and a book on how to repair clocks, borrowed. It\'s been borrowed for a long time.','"The Well-Behaved Clavier." "Songs for Two Left Hands." A cookbook with a metronome marking on every recipe.'],1.4);
+also(9,-15.6,'Under it, on the frame, there are pencil marks for somebody\'s height. "I., 3." "I., 5." "I., 9." "I., 40, stop it."');
+also(1.3,-15.4,'Behind the candles there\'s a line on the wall, about as high as your knee. The paint goes round it.','A tin that says BISCUITS and is full of keys. A tin that says KEYS and is full of biscuits.');
+L(8,F0,-11.2,['The counter. A drawer that\'s always out by the same amount, and a jar of buttons for when it isn\'t money you\'re short of.','A notebook, open. "Nearly bought: the blue jug (4 times). The jigsaw. A lemon, but put it back."','A school photograph of a small girl who isn\'t smiling, in front of this same counter.'],1.5);
+L(2.5,F0,-12.8,['String, soap, birthday candles, mousetraps. Someone has lined all the mousetraps up like a little street.','Postcards of the bridge, in three colours. None of them is the colour it is.'],1.5);
+also(3.2,-14.9,'One of the shoelaces still has its tag on. It was never in a shoe.');
+also(7.2,-15.1,'A notebook on a nail. "Out: 11. In: 12." It doesn\'t say anything about that.');
+L(8.4,F2,-8.9,'A bench, facing the wrong way for the view and the right way for the bus. Somebody has worn two smooth places in it, and one\'s much newer than the other.',1.5);
+also(6.7,12.1,'The screws are in seven little lids. Each lid has a number, and the numbers are in the order they came out.','The sandwich has been cut into quarters, and each quarter has been measured. You\'d swear it.');
+also(6,15.6,'Each of them has a tag. A name, a day, and "at" and then the time. One tag says "in the rain".','One of them\'s ticking, very quietly, behind the others. It\'s got a cloth over it.');
+also(14.2,13.8,'There\'s a drawing taped to the wall: a very low bicycle with a very long seat. "Slower," it says, with an arrow.');
+L(13,F0,16.2,['Tins and tins. "Springs, small." "Springs, cross." "Bits of Mr. H\'s bell." "Don\'t know, but good."','A metronome. It works. There\'s a label on it with a name, and no date.'],1.5);
+also(14.4,15.6,'The slips are bus tickets, a leaf, a receipt for one lemon, and a letter that starts, "I suppose you\'ll have finished this by now."','"The Ferryman\'s Daughter." "Bees and Their Opinions." "Ninety Soups." One has a name inside the cover, crossed out, and under it another name, and another.');
+also(5,12.4,'"Honolulu on Foot." "New York in the Rain." "Los Angeles Without a Car," which is thin. They all have crumbs in them.');
+L(7.6,F1,16,['The counter. A machine older than anybody who uses it, a dish of lemons, and a tip jar that says "For the ceiling".','Eleven jars, on the top shelf, with a word on each. The one at the front says "Patience", and it\'s been turned round to face the wall.','A slate. "SOUP: yes. CAKE: ask. COFFEE: obviously."'],1.4);
+L(10.4,F1,9.6,['Somebody has left a drawing under the sugar. It\'s this table, with nobody at it.','A cup ring, and another one just touching it. They\'ve been there long enough to be part of the table.'],1.2);
+L(8.4,F1,12,'This is the one that wobbles. There\'s a folded bus ticket under one leg. It doesn\'t help. It\'s been signed by everybody who\'s tried.',1.2);
+also(-4.5,5.7,'Down in the corner there\'s a painted number, very small, and a painted snail beside it.');
+also(-15.8,5.3,'"8:10" has been changed to "8:14". Under it: "It is not." Under that, in a careful hand: "It is on Tuesdays."');
+also(16.8,-5.5,'There\'s a leaf sticking out of the slot. It\'s got a stamp drawn on it.');
+also(-20,-10.7,'One of the coins is face up. Somebody has put a pebble on each side of it, so nobody treads on it.');
+
+/* ---------- through the arch, down to the river ---------- */
+also(48.4,-12.6,'Four aprons, ironed, tied up with string. There\'s something in a pocket, wrapped in wax paper.','"Cinema, curtains." "Mr. Bram, everything, again." "Handkerchief, found. Embroidered: S."');
+also(41.6,-15.2,'Number four has the yellow scarf in it. Number six has something heavy, about once every eleven seconds.');
+L(45.2,F0,-12.2,['A sheet, half folded. The creases are so straight that you could draw with them.','A dish of things from pockets. Buttons, a ferry token, a pencil, a tooth. The tooth has a note: "Asked. Nobody\'s."'],1.4);
+also(48.4,-13.4,'The ribbon\'s been ironed.');
+also(45.2,-16,'Behind the jars there\'s one that never set. It says "A. Mine." It\'s still here.');
+also(47.6,-10,'"... and if you had looked, as I told you to, you would have seen that the cushion was BLUE." It\'s dated today. So is the one under it.','There\'s a blotter, and you can read it backwards. It says "love", quite small, and then it\'s been blotted twice.');
+L(42.6,F1,-7.9,['A cup of tea, a pair of glasses and another pair of glasses for finding the first.','A pair of field glasses, pointed at the café. There\'s a clean ring round each eyepiece.'],1.4);
+also(53.6,-11,'If you read the names from the bottom up, it\'s a much better film.');
+also(63.6,-11,'In one there are two people dancing, right at the back. One\'s only a shoulder and a wet sleeve.');
+L(60.9,F0,-10.6,['The ticket window. A roll of tickets, a dish of lost cufflinks, and a sign: "If you have seen it before, sit somewhere else."','A card index. "Row 3, aisle: floury gentleman." "Row 4: me." "Row 6: Mr. S., leaves before the beginning."'],1.5);
+also(64.2,-20,'There are thirty or forty patches. Some of them are shirts.');
+also(41.2,14.6,'A card on the mirror. "Haircut. Haircut (sad). Haircut (wedding). Ask."','A jar of old combs with teeth missing. "For the Christmas play," says the jar.');
+also(46.2,14.9,'There\'s a list beside it, in pencil. It\'s songs. One has been crossed out so hard that the paper has torn, and then written in again.');
+also(44.4,15.2,'In another there\'s a man with half a haircut, in the street, up to his knees in water. He\'s eating a sandwich.');
+L(47.9,F0,14.4,['Magazines. "Modern Moustache." "The Fisherman\'s Year." A comic with the last page missing, and someone\'s written an ending on the back.','A draughts board, mid game. A note says "DO NOT TOUCH. Tuesday." It doesn\'t say which Tuesday.'],1.4);
+also(103.6,14.6,'Inside, where it doesn\'t show, there\'s a row of notches. Some days have six. One has a hundred and twelve.');
+also(97.9,16.4,'Someone small once wrote "GOOD" in front of it, in chalk, and nobody\'s ever cleaned it off.');
+also(100.8,17.2,'Number one has a drawing inside. A lot of lines, all going down. It could be a waterfall. It could be hair.');
+L(98.2,F0,9,['A stove with a kettle on it, and nine mugs that don\'t match. One says SELMA.','A tide table for a sea that\'s a long way from here. It\'s only used for the pictures.'],1.4);
+also(92.4,18.9,'There\'s a dent on one side of it, about the size of an oar.');
+also(88.6,16.8,'Two thermos flasks under the seat. One\'s for the person opposite.');
+also(104.8,-11.6,'A label on a stick. "Do not thank it."');
+also(102.8,-9.3,'If you get down low, and look through it, everything outside is under water.');
+L(98.2,F0,-11.9,['Pots, in order of temper. The ones at the end have been moved a little away from the others.','A radio, a trowel and a book of pressed leaves. Every leaf has a name, and none of the names are Latin. "Doris." "The Colonel."'],1.4);
+also(79.6,-22,'It\'s a frog. No. It was a frog.');
+also(78.6,-47.3,'There\'s a latch, polished by hands. There\'s no lock. There\'s never been one.');
+also(84,-6.3,'Low down on the rail someone has scratched "you are here", and an arrow that points at the water.');
+also(114.3,-5.8,'There\'s a sticker of a snail on the back of it.');
+L(75.6,W.RIVER.path,-32.2,['A folding table, a pencil on a string and a notebook in a plastic bag. "Ducks: 6 (7)." "Flies: 4 sorts. Rude: 2."','A page of nothing but the heron. "Still." "Still." "Still." "Blinked."'],1.7);
+
+/* ---------- up the river ---------- */
+also(77.1,-83,'And under that, in another hand, "the river".');
+also(99,-98.8,'Aunt has a little porch on hers. The others don\'t.');
+also(108,-109,'"Somebody\'s window box." "Don\'t know, but far." "Tuesday\'s, private."','Right at the back there\'s one with no label at all, and a ribbon round it.');
+also(109.3,-107.3,'The late one has its own dot, in red, and next to it, "limp".');
+L(104.6,BEEY,-106.4,['A smoker, a goose feather, a hat with a veil, and a crossword with bees drawn in the black squares.','A radio with its back off. There\'s a comb of honey in it, and it still plays.'],1.5);
+also(83.8,-133.6,'If you pick one bit of water and go down with it, the whole hill seems to go up.');
+also(74.4,-151.6,'"T, 6." "T, 7." "T, 8." The gaps between them get bigger.');
+also(70.4,-148.4,'A flask, a tin with a lid, a cushion in a rubber bag. Somebody\'s made themselves at home.');
+also(74.2,-149,'There\'s a small pile of folded paper by the edge, under a stone. The folds are very sharp.');
+also(116,-149.6,'The holes are full of moss. It\'s been a while.');
+also(119.2,-153.8,'There\'s something down there, shining. It might be a coin. It might be a number.');
+also(122.2,-160.6,'The sign over the windscreen still says DEPOT. A hen is sitting on the lever that changes it.','There are lace curtains in the back window, and somebody has been teaching the hens the bell. You can tell from the dents.');
+also(100.2,-171.4,'There\'s a button floating in it. It\'s come from a very good coat.');
+also(105,-171.4,'The next pile\'s a different sort, thick and soft. "Birthdays," it says. "And one for the lamp man."');
+also(103.6,-174.2,'You can see a thread in one of them. Yellow. It goes the whole way across.');
+L(98.7,TOWNY,-166.8,['Rags, in three sacks. SHIRTS. SHEETS. DON\'T KNOW. They\'ve come folded, and it seems a shame.','A jar of buttons as big as your head. Somebody has started to sort them by how much they look like faces.'],1.6);
+also(115.4,-174,'Under the ticket there\'s a bill, never sent. "One sheet." It\'s eighteen years old, and it\'s been dusted.');
+also(121,-168,'A Bible in the drawer, a bar of soap shaped like a shell, and a card. "If anything\'s missing, so is a sheet."');
+L(117.3,TOWNY,-167.9,['The visitors\' book. "Lovely soup." "Lovely soup, again." "Is there anything besides soup?" "Lovely soup, sorry."','A napkin that looks like cloth and is paper. There\'s a drawer full of them, and none of them\'s been used.'],1.4);
+also(104,-186.2,'Below the label there\'s a date, and below the date somebody\'s added, each year, a very small tick.');
+L(103.6,T1,-187.2,['A big ledger. "Still running." "Still running." "Still running. Snow." "Still running." It goes back to before the ink changed.','The first page is in a different hand. "Bought cloth for the clock. Told E. it\'s only being looked after."'],1.4);
+also(101.3,-189,'Four names, scratched low down where the ringers sat. The newest is "Edda, 9, was allowed".');
+also(102,-184.8,'If you wait, the light on the far bridge goes off and on. Twice. It\'s only the last bus.');
+also(116.2,-198.6,'The one on top begins, "You are quite right about the bus, and I shall never say so again."');
+also(118.4,-202.8,'"Tuesday, and what a Tuesday." "Not speaking." "Speaking."');
+also(113.9,-197.4,'Inside the band there\'s a name, and a list of streets, in order. None of them are in this town.');
+L(116.2,T2,-199.4,['Two places laid. One plate is clean and the other one\'s never been used.','A pair of field glasses. They\'re pointed at the city, at one window in particular.'],1.4);
+
+/* ---------- the back streets ---------- */
+L(-9.6,F0,13.4,['Tiles, stuck on a wall where nobody would look for them. One has a thumbprint, baked in.','"Mind your head," somebody has painted. There\'s nothing up there to mind.'],1.3);
+L(-18,F0,24.6,['Four sheets, eleven socks, one very small raincoat.','The pegs are two colours. It isn\'t an accident. There\'s a line down the middle of the line.'],1.6);
+L(-10.4,F0,24.6,'It goes 1, 2, 3, 5, 4. Someone\'s crossed it out and put it right, and somebody else has put it back.',1.3);
+L(-23.4,F0,37.1,['Records, on their edges. "JAZZ." "NOT JAZZ." "ASK HIM."','One has "To Lou, turn it up" on the sleeve. It\'s two dollars.','There\'s a gap, exactly one record wide, with a card in it. "Back Thursday."'],1.5);
+L(-4.6,F0,37.4,['A menu, with three things on it. One\'s been crossed out since it was printed.','Six stools. The end one has a folded napkin under a leg.','There\'s a bowl at the far end, turned over, with a clean spoon on top. Nobody sits there till seven.'],1.6);
+L(7,F0,38.6,['Papayas. A sign says "NOT YET" on the left side and "NOW" on the right.','The scale has a sticker of a parrot on it, just where the needle would be if you bought far too much.'],1.4);
+L(16.4,F0,38.7,['"ALL OF THESE HAVE BEEN READ." It isn\'t clear if it\'s an apology.','There\'s a bus map in one, with a route drawn on that doesn\'t exist.','"For Dee. I didn\'t finish it either."'],1.5);
+L(22.2,F0,37.8,['"WATCHES." Under it, on a card gone brown: "Back at 2."','The slot in the door is full. Somebody\'s been pushing in postcards.'],1.4);
+L(33.4,F0,36.6,['Forty tins of tea. The labels are in five kinds of handwriting.','One\'s only got a picture of a boat on it.'],1.6);
+L(39.5,F0,37.4,['Bread. The one at the end is shaped a bit like a foot.','A jar for the change. It says "FOR THE CAT", and there isn\'t a cat.'],1.4);
+L(48,F0,38.4,['Brooms, in a bucket, like flowers.','"KEYS CUT. HEARTS NO."'],1.4);
+L(-22.6,F0,44.6,['"PLATE LUNCH. Two rice, one mac. Don\'t ask for no mac."','The specials are on tape, over older tape. If you count the edges, he\'s been here nine years.'],1.4);
+L(-7,F0,45.5,['The high scores. AAA, AAA, AAA, MOM, AAA.','There\'s a coin on the glass. It means somebody\'s next. There\'s nobody here.'],1.5);
+L(5,F0,43.7,'An armchair, out for the rubbish. It\'s still got the paper folded in the side, at the crossword.',1.3);
+L(9,F0,58.8,['The back step of the market. There\'s a milk crate, and forty bottle tops pressed into the tar, in a circle.','It\'s nearly a circle. They\'re still going.'],1.6);
+L(20.2,F0,47.9,['Mangoes, in rows. Somebody has turned them all so that the good side faces out.','A list, in pencil, on a paper bag. "Mrs. T, 6, soft. The church, bruised. Me, one."'],1.3);
+L(27.6,F0,47.9,['One of them is still looking surprised.','A bell, and a card: "Ring it. I\'m only in the ice."'],1.3);
+L(15.2,F0,49.2,'A tray, a cup with lipstick on it, half a tamale and a page of somebody\'s homework, all correct.',1.4);
+L(13.2,F0,55.8,'It takes coins it doesn\'t give back. There\'s a list of names taped to the side, with amounts. "It owes us," says the top.',1.3);
+L(-48,F0,47.9,['Pennies, mostly. A key. Somebody must have been very sure.','There\'s a line round the inside where the water used to come up to.'],1.7);
+L(-55,F0,41.6,['A tree, with its roots coming down like ropes and standing in the ground as if they were trees too.','People have cut their letters in it, and it\'s been slowly closing over them. "R + " it says, now.'],1.8);
+L(-39,F0,51.2,['A game, left in the middle. White\'s winning, or white has just gone for a sandwich.','One pawn is a bottle top.'],1.4);
+L(-60.6,F0,51.3,['Yesterday\'s paper, the day before\'s, and one from the spring that nobody has bought and nobody\'s thrown away.','The crossword\'s been done, in the shop\'s own copy, in pen.'],1.4);
+L(-46.4,F0,61,['Candles in glasses, about half of them lit. A saucer with coins in, and a button.','A book to write in. "For my sister\'s knee." "For rain." "Thank you for the parking space."'],1.4);
+L(-55.2,F0,72.4,'An organ, with the lid down. There isn\'t any dust on the lid. There\'s dust everywhere else.',1.4);
+L(65,F0,47.2,['The ferry times. The last one\'s been changed by hand, and then the whole board\'s been painted over, but you can still read it.','"NEXT BOAT:" and then nothing.'],1.4);
+L(71.8,F0,48.6,'A rope that\'s been coiled so long it\'s gone hard. There\'s a snail in the middle.',1.3);
+if(typeof module!=='undefined')module.exports=W;
+})(typeof window!=='undefined'?window:globalThis);
